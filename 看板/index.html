@@ -368,7 +368,9 @@ function renderSocial(){
     `<button type="button" data-plat="${p}" class="${socialPlat===p?"on":""}">${p||"全部"} ${counts[p]||0}</button>`
   ).join("");
 
-  const list = socialPlat ? SOCIAL.filter(s=>s.platform===socialPlat) : SOCIAL;
+  // 按发现时间倒序：最新的排最前，避免旧的（如昨天）排在今天前面
+  const list = (socialPlat ? SOCIAL.filter(s=>s.platform===socialPlat) : SOCIAL.slice())
+    .sort((a,b)=> String(b.found_at||"").localeCompare(String(a.found_at||"")));
   if(!list.length){
     el.innerHTML = '<div class="empty">本期暂无社媒发现</div>';
   } else {
@@ -570,7 +572,7 @@ document.addEventListener("click", e=>{
   if(!filtersEl.contains(e.target) && e.target.id !== "filterToggle") filtersEl.classList.remove("open");
 });
 
-document.getElementById("gen").textContent = "生成时间：" + "2026-11-28 21:13 · 台账共 120 条" + " · 共 " + DATA.length + " 条 · 覆盖窗口 2026-10-26 至 2026-11-25";
+document.getElementById("gen").textContent = "生成时间：" + "2026-11-28 21:18 · 台账共 120 条" + " · 共 " + DATA.length + " 条 · 覆盖窗口 2026-10-26 至 2026-11-25";
 initSelects(); initNavCounts(); renderStats(sorted); render(); renderSocial();
 
 let deferredPrompt = null;
