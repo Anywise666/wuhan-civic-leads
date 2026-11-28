@@ -78,6 +78,13 @@ TEMPLATE = r"""<!DOCTYPE html>
   .stat b{display:block;font-size:26px;line-height:1.2}
   .stat span{font-size:12px;opacity:.85}
   main{padding:22px 0 8px}
+  .tabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+  .tabs button{border:0;background:none;padding:10px 16px;font-size:14.5px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s ease,border-color .15s ease}
+  .tabs button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .tabs button b{font-size:12px;font-weight:600;color:var(--muted);margin-left:4px}
+  .tabs button.on b{color:var(--brand)}
+  .tabpane{display:none}
+  .tabpane.on{display:block}
   .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
   .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;flex:1 1 auto}
   .filterToggle{display:none}
@@ -179,7 +186,9 @@ TEMPLATE = r"""<!DOCTYPE html>
     .stat{padding:8px 6px;border-radius:10px}
     .stat b{font-size:19px}
     .stat span{font-size:10.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .toolbar{position:sticky;top:0;z-index:20;background:rgba(246,248,251,.97);backdrop-filter:blur(8px);padding:8px 0;margin:0 0 10px;flex-wrap:nowrap}
+    .tabs{position:sticky;top:0;z-index:22;background:rgba(246,248,251,.97);backdrop-filter:blur(8px);margin:0 0 4px}
+    .tabs button{padding:9px 18px;font-size:15px}
+    .toolbar{position:sticky;top:46px;z-index:20;background:rgba(246,248,251,.97);backdrop-filter:blur(8px);padding:8px 0;margin:0 0 10px;flex-wrap:nowrap}
     .toolbar input{flex:1 1 auto;min-width:0;font-size:16px;height:36px}
     .filterToggle{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--brand);font-size:14px;flex:0 0 auto}
     .filters{display:none;position:absolute;left:0;right:0;top:48px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 14px 34px rgba(15,23,42,.16);flex-direction:column;gap:10px;z-index:25}
@@ -226,6 +235,11 @@ TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </header>
 <main class="wrap">
+  <div class="tabs" id="tabs">
+    <button type="button" data-tab="main" class="on">正式线索 <b id="tabMainCount">0</b></button>
+    <button type="button" data-tab="social">社媒发现 <b id="tabSocialCount">0</b></button>
+  </div>
+  <div class="tabpane on" id="paneMain">
   <div class="toolbar">
     <input id="q" type="search" placeholder="搜索标题、摘要、承办单位、编号…">
     <button id="filterToggle" class="filterToggle" type="button">筛选</button>
@@ -257,12 +271,15 @@ TEMPLATE = r"""<!DOCTYPE html>
   </div>
   <div id="cards" class="cards"></div>
   <p class="hint">点击任意一条查看诉求摘要、投诉人（脱敏）、承办单位、状态依据与原文链接。</p>
+  </div>
+  <div class="tabpane" id="paneSocial">
   <section id="social" class="social">
     <h2>社媒发现（未核验，请自行甄别）</h2>
     <p class="warn">以下内容来自小红书等用户发帖，仅作线索发现，未经官方核实，不构成事实认定；请自行甄别，注意保护个人信息。<br>手机端跳转 App 可能失败（笔记被删/私密/深链限制）：可点「复制链接」在浏览器或 App 内打开，或按标题搜索。</p>
     <div class="social-filter" id="socialFilter"></div>
     <div id="socialCards" class="social-cards"></div>
   </section>
+  </div>
 </main>
 <footer>
   <div class="wrap">
@@ -405,8 +422,9 @@ function renderSocial(){
       <div class="meta">关键词：${esc(s.keyword||"")} · <a href="${esc(s.url)}" target="_blank" rel="noopener">查看原帖</a> · <button class="copybtn" type="button" data-url="${esc(s.url)}">复制链接</button> · 未核验</div>
     </article>`).join("");
   }
-  note.textContent = `另有社媒发现 ${SOCIAL.length} 条（未核验，请自行甄别，见页面底部）`;
+  note.textContent = `另有社媒发现 ${SOCIAL.length} 条（未核验，请自行甄别，点上方「社媒发现」标签查看）`;
   document.getElementById("navSoc").textContent = String(SOCIAL.length);
+  document.getElementById("tabSocialCount").textContent = String(SOCIAL.length);
 }
 
 function renderStats(list){  const total=list.length;
@@ -520,7 +538,25 @@ function initNavCounts(){
   navAll.textContent = DATA.length;
   navCivil.textContent = DATA.filter(x=>x.category==="民生").length;
   navEnt.textContent = DATA.filter(x=>x.category==="涉企").length;
+  document.getElementById("tabMainCount").textContent = String(DATA.length);
 }
+
+function switchTab(name){
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.tab===name));
+  document.getElementById("paneMain").classList.toggle("on", name==="main");
+  document.getElementById("paneSocial").classList.toggle("on", name==="social");
+  // 同步底栏：社媒标签高亮底栏「社媒」，正式线索标签按当前分类高亮
+  document.querySelectorAll("#bottomnav button").forEach(b=>{
+    const isSoc = (b.dataset.cat || "") === "__social";
+    b.classList.toggle("on", name==="social" ? isSoc : !isSoc && (b.dataset.cat||"")===(cat.value||""));
+  });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+document.getElementById("tabs").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-tab]"); if(!b) return;
+  switchTab(b.dataset.tab);
+});
 
 document.getElementById("socialCards").addEventListener("click", e=>{
   const b = e.target.closest(".copybtn"); if(!b) return;
@@ -546,9 +582,10 @@ document.getElementById("socialFilter").addEventListener("click", e=>{
 document.getElementById("bottomnav").addEventListener("click", e=>{
   const b = e.target.closest("button[data-cat]"); if(!b) return;
   if(b.dataset.cat === "__social"){
-    document.getElementById("social").scrollIntoView({behavior:"smooth", block:"start"});
+    switchTab("social");
     return;
   }
+  switchTab("main");
   cat.value = b.dataset.cat || "";
   render();
   requestAnimationFrame(()=>{
