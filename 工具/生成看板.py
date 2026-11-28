@@ -680,16 +680,65 @@ def main() -> int:
         print("台账为空，先生成线索后再看板")
         return 1
 
-    social_rows = []
+    social_raw = []
     social_file = BASE / "数据" / "社媒发现.jsonl"
     if social_file.exists():
         for line in social_file.read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if line:
                 try:
-                    social_rows.append(json.loads(line))
+                    social_raw.append(json.loads(line))
                 except Exception:
                     pass
+
+    # 社媒区清洗：采集阶段按关键词标 platform，常把黑猫/消保/新闻/留言板误标成小红书。
+    # 展示层按 URL 域名纠正：只留真社媒（小红书/微博/抖音/快手），非社媒一律剔除；
+    # 再与正式台账按 URL/标题去重，避免社媒区重复展示已入库事项。
+    def _norm_url(u):
+        s = str(u or "").strip().lower()
+        s = re.sub(r"^https?://", "", s)
+        s = re.sub(r"^www\.", "", s)
+        return s.split("#")[0].rstrip("/")
+
+    def _social_platform(url):
+        host = _norm_url(url)
+        if "xiaohongshu.com" in host or "xhslink.com" in host:
+            return "小红书"
+        if "douyin.com" in host or "kuaishou.com" in host:
+            return "抖音" if "douyin" in host else "快手"
+        if ("weibo.com" in host or "sina.com" in host) and "tousu.sina.com.cn" not in host and "sd.tousu.sina.com.cn" not in host:
+            return "微博"
+        return None  # 黑猫/消保/新闻/留言板等一律不算社媒
+
+    # 正式台账已有的 URL/标题集合（含 mirrors）
+    ledger_urls = set()
+    ledger_titles = set()
+    for x in rows:
+        for k in ("source_url", "channel_url"):
+            if x.get(k):
+                ledger_urls.add(_norm_url(x[k]))
+        for m in (x.get("mirrors") or []):
+            if isinstance(m, dict) and m.get("url"):
+                ledger_urls.add(_norm_url(m["url"]))
+            elif isinstance(m, str):
+                ledger_urls.add(_norm_url(m))
+        if x.get("title"):
+            ledger_titles.add(re.sub(r"\s+", "", str(x["title"])))
+
+    social_rows = []
+    dropped_nonsocial = dropped_dup = 0
+    for s in social_raw:
+        real = _social_platform(s.get("url"))
+        if not real:
+            dropped_nonsocial += 1
+            continue
+        if _norm_url(s.get("url")) in ledger_urls or re.sub(r"\s+", "", str(s.get("title") or "")) in ledger_titles:
+            dropped_dup += 1
+            continue
+        s = dict(s)
+        s["platform"] = real  # 用 URL 判定的真实平台覆盖采集标记
+        social_rows.append(s)
+    print(f"社媒清洗：原始 {len(social_raw)} 条，剔除非社媒 {dropped_nonsocial} 条，剔除与台账重复 {dropped_dup} 条，保留 {len(social_rows)} 条")
 
     display_rows, cap_note = cap_rows(rows)
     data_js = json.dumps(display_rows, ensure_ascii=False).replace("</", "<\\/")
