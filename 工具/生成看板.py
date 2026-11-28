@@ -706,9 +706,12 @@ def main() -> int:
             return "小红书"
         if "douyin.com" in host or "kuaishou.com" in host:
             return "抖音" if "douyin" in host else "快手"
-        if ("weibo.com" in host or "sina.com" in host) and "tousu.sina.com.cn" not in host and "sd.tousu.sina.com.cn" not in host:
+        if "tousu" in host:  # 黑猫投诉 tousu.sina.com.cn 等属正式投诉平台，不算社媒
+            return None
+        # m.weibo.cn / weibo.cn / weibo.com / sina 新闻均为微博系社媒
+        if "weibo.cn" in host or "weibo.com" in host or "sina.com" in host:
             return "微博"
-        return None  # 黑猫/消保/新闻/留言板等一律不算社媒
+        return None  # 消保/新闻/政府留言板等一律不算社媒
 
     # 正式台账已有的 URL/标题集合（含 mirrors）
     ledger_urls = set()
