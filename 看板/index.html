@@ -618,7 +618,7 @@ document.addEventListener("click", e=>{
   if(!filtersEl.contains(e.target) && e.target.id !== "filterToggle") filtersEl.classList.remove("open");
 });
 
-document.getElementById("gen").textContent = "生成时间：" + "2026-11-29 09:48 · 台账共 124 条" + " · 共 " + DATA.length + " 条 · 覆盖窗口 2026-10-26 至 2026-11-25";
+document.getElementById("gen").textContent = "生成时间：" + "2026-11-29 09:49 · 台账共 124 条" + " · 共 " + DATA.length + " 条 · 覆盖窗口 2026-10-26 至 2026-11-25";
 document.getElementById("newCountBtn").textContent = String(NEW_COUNT);
 document.getElementById("newNote").innerHTML = NEW_COUNT > 0 ? `<span class="glow"></span><b>本轮新增 ${NEW_COUNT} 条</b> · ${NEW_BASIS} · 已标红，点「本轮新增」可只看新线索` : `<span class="glow" style="background:#cbd5e1;box-shadow:none"></span>本轮无新增线索`;
 initSelects(); initNavCounts(); renderStats(sorted); render(); renderSocial();
