@@ -5,11 +5,21 @@
 - 服务器：`172.32.18.2:22`，root。
   - 旧笔记本 KZ：密钥 `C:\Users\KZ\.ssh\id_ed25519`（历史路径）。
   - 家里 NUC（2026-11-28 起）：专用密钥 `C:\Users\NUC\AppData\Local\wuhan-maintain\id_ed25519`（公钥已加进服务器 `/root/.ssh/authorized_keys`，注释 `nuc-verify-2026-11-28`）。此密钥在持久目录、不在 D 盘沙箱区，权限正常。
-  - 连接命令（务必带 `IdentitiesOnly=yes`，否则 SSH 会尝试 agent 里其他密钥导致 Permission denied）：
+  - 连接命令（务必带 `IdentitiesOnly=yes`，否则 SSH 会尝试 agent 里其他密钥导致 Permission denied；
+    同时必须指定 `UserKnownHostsFile` 指向持久目录下随密钥一起保存的 known_hosts，否则 SSH 只读
+    `C:\Users\NUC\.ssh\known_hosts`，会因找不到主机密钥报 `Host key verification failed`）：
     ```
-    ssh -o IdentitiesOnly=yes -i C:\Users\NUC\AppData\Local\wuhan-maintain\id_ed25519 root@172.32.18.2
+    ssh -o IdentitiesOnly=yes -o UserKnownHostsFile=C:\Users\NUC\AppData\Local\wuhan-maintain\known_hosts -i C:\Users\NUC\AppData\Local\wuhan-maintain\id_ed25519 root@172.32.18.2
     ```
+    - 服务器主机密钥（`172.32.18.2` ED25519）已写在 `C:\Users\NUC\AppData\Local\wuhan-maintain\known_hosts`
+      和 `D:\dsh\wuhan_known_hosts`，指纹 `SHA256:Ag8k63cIuv27zhraXJdl7KgvfyKEuRYBpVXC3ArcgyY`。
+      不需要也不应该用 `StrictHostKeyChecking=no` 绕过。
     Windows 自带 OpenSSH 在 `C:\Windows\System32\OpenSSH\ssh.exe`。
+  - 本机 git：系统 PATH 里没有，随 GitHub Desktop 安装，实际路径
+    `C:\Users\NUC\AppData\Local\GitHubDesktop\app-3.7.0\resources\app\git\cmd\git.exe`（版本 2.56.1.windows.1）。
+    用这个 git 推 GitHub 时要用系统 OpenSSH（GitHub 认证密钥是 `C:\Users\NUC\.ssh\id_ed25519`）：
+    设 `$env:GIT_SSH = 'C:\Windows\System32\OpenSSH\ssh.exe'` 再执行 `git fetch`/`git push`；
+    直接用 Git 自带 ssh.exe 在 DSH 沙箱里会报 `couldn't create signal pipe, Win32 error 5`。
   - **服务器 `/root/.ssh/authorized_keys` 现有 3 把公钥**（2026-11-28 清理后）：① `kevinzhwq@Gitee`（指纹 `2uvhJAOt…`，Gitee 系，旧设备）；② `gitee`（`DqecBh7B…`，Gitee 系）；③ `nuc-verify-2026-11-28`（`4Mzs+DEH0…`，当前 NUC 持久密钥，日常维护就用这把）。
     - 已删除僵尸公钥 `nuc-workbuddy`（`JPYZOPZC…`）：其私钥在早前清理中丢失、本机全盘无残留，永远配不上，故移除。删除前备份在 `/root/.ssh/authorized_keys.bak-20261128-cleanup`，需要可恢复。
     - 另有更早备份 `authorized_keys.bak-20261126`（3 把）。VPN 出口 IP 会变，不必按 IP 对应机器。
