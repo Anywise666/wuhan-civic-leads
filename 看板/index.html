@@ -31,20 +31,27 @@
   h1{margin:0 0 6px;font-size:30px;letter-spacing:.02em}
   .sub{margin:0 0 14px;opacity:.86;font-size:14px}
   .installBtn{display:none}
-  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}  .stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 14px}
-  .stat b{display:block;font-size:26px;line-height:1.2}
-  .stat span{font-size:12px;opacity:.85}
-  /* 信息面板：三条信息统一为「图标 + 主标题 + 副说明」行，整齐对齐 */
-  .info-panel{display:flex;flex-direction:column;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);border-radius:13px;overflow:hidden;margin:14px 0 0;backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.10)}
-  .info-row{display:flex;align-items:center;gap:12px;padding:11px 14px;background:rgba(255,255,255,.045)}
-  .info-row + .info-row{border-top:1px solid rgba(255,255,255,.10)}
-  .info-row .ico{flex:0 0 30px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;background:rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
-  .info-row .txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;font-size:13.5px;line-height:1.45;color:#eaf4fb}
-  .info-row .txt b{color:#fff;font-weight:700}
-  .info-row .sub-line{font-size:12px;opacity:.82;font-variant-numeric:tabular-nums}
-  .info-row.is-new{background:linear-gradient(90deg,rgba(244,63,94,.20),rgba(190,18,60,.07))}
-  .info-row.is-new .ico{background:linear-gradient(135deg,#f43f5e,#be123c);box-shadow:0 2px 8px rgba(190,18,60,.4)}
-  .info-row.is-new .txt b{color:#ffe4ea}
+  /* 一级信息：核心数据，放最前、数字放大突出 */
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);border-radius:12px;padding:14px 16px}
+  .stat b{display:block;font-size:36px;font-weight:750;line-height:1.1;color:#fff;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12.5px;opacity:.9;margin-top:3px;display:block}
+  .stat.is-new{background:linear-gradient(135deg,rgba(244,63,94,.30),rgba(190,18,60,.14));border-color:rgba(255,205,214,.4)}
+  .stat.is-new b{color:#fff}
+  /* 二级信息：本轮新增 / 社媒，紧凑提示条 */
+  .brief-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+  .brief{flex:1 1 220px;display:flex;align-items:center;gap:9px;padding:8px 13px;border-radius:10px;font-size:13px;line-height:1.4;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(6px)}
+  .brief .bi{flex:0 0 auto;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.16)}
+  .brief .bt{flex:1 1 auto;min-width:0}
+  .brief .bt b{color:#fff;font-weight:700}
+  .brief .bt .l2{display:block;font-size:11.5px;opacity:.8}
+  .brief-new{background:linear-gradient(90deg,rgba(244,63,94,.26),rgba(190,18,60,.10));border-color:rgba(255,205,214,.38)}
+  .brief-new .bi{background:linear-gradient(135deg,#f43f5e,#be123c);box-shadow:0 2px 7px rgba(190,18,60,.4)}
+  /* 三级信息：更新节奏，小字醒目提醒 */
+  .update-note{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:11px 0 0;font-size:11.5px;color:rgba(255,255,255,.85)}
+  .update-note .dot{width:6px;height:6px;border-radius:50%;background:#7ee3a0;box-shadow:0 0 7px #7ee3a0;flex:0 0 auto}
+  .update-note b{color:#fff;font-weight:600}
+  .update-note .sep{opacity:.45}
   main{padding:22px 0 8px}
   .tabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line)}
   .tabs button{border:0;background:none;padding:10px 16px;font-size:14.5px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s ease,border-color .15s ease}
@@ -168,9 +175,10 @@
     .stats{grid-template-columns:repeat(4,1fr);gap:8px}
     .social-cards{grid-template-columns:1fr}
     .installBtn{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto 0;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.38);color:#fff;border-radius:999px;padding:7px 18px;font-size:12.5px}
-    .stat{padding:8px 6px;border-radius:10px}
-    .stat b{font-size:19px}
+    .stat{padding:10px 6px;border-radius:10px}
+    .stat b{font-size:26px}
     .stat span{font-size:10.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .brief{flex:1 1 100%}
     .tabpane{scroll-margin-top:96px}
     .tabs{position:sticky;top:0;z-index:22;background:rgba(246,248,251,.97);backdrop-filter:blur(8px);margin:0 0 4px}
     .tabs button{padding:9px 18px;font-size:15px}
@@ -215,21 +223,12 @@
     <div class="kicker">武汉市 · 民生与涉企诉求线索库</div>
     <h1>武汉诉求线索看板</h1>
     <p class="sub">公开线索归集 · 可溯源 · 已脱敏 · 剔除已办结事项</p>
-    <div class="info-panel">
-      <div class="info-row" role="status" aria-live="polite">
-        <span class="ico">🕕</span>
-        <span class="txt"><span>数据<b>每 6 小时</b>自动更新</span><span class="sub-line">更新时刻 00:00 / 06:00 / 12:00 / 18:00 · 最近更新 <b id="lastUpdate">—</b></span></span>
-      </div>
-      <div class="info-row" id="socialRow">
-        <span class="ico">◈</span>
-        <span class="txt" id="socialNote"></span>
-      </div>
-      <div class="info-row is-new" id="newRow">
-        <span class="ico">🆕</span>
-        <span class="txt" id="newNote"></span>
-      </div>
-    </div>
     <div class="stats" id="stats"></div>
+    <div class="brief-bar">
+      <div class="brief brief-new" id="newRow"><span class="bi">🆕</span><span class="txt bt" id="newNote"></span></div>
+      <div class="brief" id="socialRow"><span class="bi">◈</span><span class="txt bt" id="socialNote"></span></div>
+    </div>
+    <p class="update-note" role="status" aria-live="polite"><span class="dot"></span>数据<b>每 6 小时</b>自动更新<span class="sep">·</span>更新时刻 <b>00:00 / 06:00 / 12:00 / 18:00</b><span class="sep">·</span>最近更新 <b id="lastUpdate">—</b></p>
     <button id="installBtn" class="installBtn" type="button">安装到桌面</button>
   </div>
 </header>
@@ -438,7 +437,7 @@ function renderSocial(){
       <div class="meta">关键词：${esc(s.keyword||"")} · <a href="${esc(s.url)}" target="_blank" rel="noopener">查看原帖</a> · <button class="copybtn" type="button" data-url="${esc(s.url)}">复制链接</button> · 未核验</div>
     </article>`).join("");
   }
-  note.innerHTML = `<span>另有<b>社媒发现 ${SOCIAL.length} 条</b></span><span class="sub-line">未核验、请自行甄别 · 点标签页「社媒发现」查看，可只看本轮新增</span>`;
+  note.innerHTML = `<span>另有<b>社媒发现 ${SOCIAL.length} 条</b></span><span class="l2">未核验、请自行甄别 · 点「社媒发现」标签查看</span>`;
   document.getElementById("navSoc").textContent = String(SOCIAL.length);
   document.getElementById("tabSocialCount").textContent = String(SOCIAL.length);
 }
@@ -448,8 +447,8 @@ function renderStats(list){  const total=list.length;
   const ent=list.filter(x=>x.category==="涉企").length;
   const active=list.filter(x=>!/已办结|已解决/.test(x.status||"")).length;
   const a=list.filter(x=>x.verify_level==="A").length;
-  const items=[["总数",total],["民生",civil],["涉企",ent],["待办",active]];
-  stats.innerHTML = items.map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
+  const items=[["总数",total,""],["民生",civil,""],["涉企",ent,""],["待办",active," is-new"]];
+  stats.innerHTML = items.map(([k,v,cls])=>`<div class="stat${cls}"><b>${v}</b><span>${k}</span></div>`).join("");
 }
 
 function render(){
@@ -652,11 +651,11 @@ document.addEventListener("click", e=>{
   if(!filtersEl.contains(e.target) && e.target.id !== "filterToggle") filtersEl.classList.remove("open");
 });
 
-document.getElementById("gen").textContent = "生成时间：" + "2026-11-29 10:15 · 台账共 124 条" + " · 共 " + DATA.length + " 条 · 覆盖窗口 2026-10-26 至 2026-11-25";
+document.getElementById("gen").textContent = "生成时间：" + "2026-11-29 10:48 · 台账共 124 条" + " · 共 " + DATA.length + " 条 · 覆盖窗口 2026-10-26 至 2026-11-25";
 document.getElementById("lastUpdate").textContent = NEW_BASIS.replace("最新采集批次","").trim();
 document.getElementById("newCountBtn").textContent = String(NEW_COUNT);
 document.getElementById("socNewCountBtn").textContent = String(SOC_NEW_COUNT);
-document.getElementById("newNote").innerHTML = NEW_COUNT > 0 ? `<span>本轮新增 <b>${NEW_COUNT} 条</b>（正式线索）</span><span class="sub-line">${NEW_BASIS} · 已标红，点「本轮新增」按钮可只看新线索</span>` : `<span>本轮无新增线索</span><span class="sub-line">${NEW_BASIS}</span>`;
+document.getElementById("newNote").innerHTML = NEW_COUNT > 0 ? `<span>本轮新增 <b>${NEW_COUNT} 条</b> · 社媒 <b>${SOC_NEW_COUNT} 条</b></span><span class="l2">已标红，点「本轮新增」可只看新线索</span>` : `<span>本轮无新增线索</span><span class="l2">${NEW_BASIS}</span>`;
 initSelects(); initNavCounts(); renderStats(sorted); render(); renderSocial();
 
 let deferredPrompt = null;
