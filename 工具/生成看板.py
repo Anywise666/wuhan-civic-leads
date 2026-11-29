@@ -96,8 +96,8 @@ TEMPLATE = r"""<!DOCTYPE html>
   .update-note b{color:#fff;font-weight:600}
   .update-note .sep{opacity:.45}
   main{padding:22px 0 8px}
-  .tabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line)}
-  .tabs button{border:0;background:none;padding:10px 16px;font-size:14.5px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s ease,border-color .15s ease}
+  .tabs{display:flex;margin:0 0 14px;border-bottom:1px solid var(--line)}
+  .tabs button{flex:1 1 0;border:0;background:none;padding:10px 16px;font-size:14.5px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;text-align:center;transition:color .15s ease,border-color .15s ease}
   .tabs button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
   .tabs button b{font-size:12px;font-weight:600;color:var(--muted);margin-left:4px}
   .tabs button.on b{color:var(--brand)}
