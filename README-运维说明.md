@@ -46,7 +46,8 @@ systemctl list-timers wuhan-leads.timer      # 看下次触发时间
 systemctl status wuhan-leads.service         # 看最近一次执行结果
 ```
 
-改频率：编辑 `wuhan-leads.timer` 里的 `OnUnitActiveSec`，然后 `systemctl daemon-reload && systemctl restart wuhan-leads.timer`。
+改频率：编辑 `wuhan-leads.timer` 里的 `OnCalendar`，然后 `systemctl daemon-reload && systemctl restart wuhan-leads.timer`。
+当前频率（2026-11-29 起）：`OnCalendar=*-*-* 00,06,12,18:00`（每 6 小时一次，因为归集改走 WorkBuddy 积分计费，需提高刷新频率）。原 12 小时配置备份在服务器 `/etc/systemd/system/wuhan-leads.timer.bak-12h`。
 
 停掉：`systemctl stop wuhan-leads.timer && systemctl disable wuhan-leads.timer`。
 

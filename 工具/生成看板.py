@@ -771,28 +771,14 @@ def main() -> int:
 
     display_rows, cap_note = cap_rows(rows)
 
-    # 本轮新增：对比上次生成看板时记录的 ID 集合，差集即本轮新增。
-    # 首次运行（无状态文件）时，用 first_seen 最新日期批次作为新增，避免把全部历史标成新。
-    seen_file = BASE / "数据" / "看板已见ids.json"
-    current_ids = {str(x.get("id")) for x in rows if x.get("id")}
-    try:
-        prev_ids = set(json.loads(seen_file.read_text(encoding="utf-8")).get("ids", []))
-    except Exception:
-        prev_ids = set()
-    if prev_ids:
-        new_ids = current_ids - prev_ids
-        new_basis = "较上轮新增"
-    else:
-        latest_day = max((str(x.get("first_seen") or "")[:10] for x in rows), default="")
-        new_ids = {str(x.get("id")) for x in rows if str(x.get("first_seen") or "")[:10] == latest_day}
-        new_basis = "首轮以最新采集日标注"
+    # 本轮新增：以 first_seen 最新采集批次（精确到分钟）为新增，稳定且幂等——
+    # 不依赖跨机共享的状态文件（那样谁先生成谁就把"新增"吃掉），任意机器重复生成结果一致。
+    # 每轮 dsh 归集写入条目时 first_seen 取该轮时间，故最新批次即"上一次刷新得到的新条目"。
+    latest_seen = max((str(x.get("first_seen") or "")[:16] for x in rows), default="")
+    new_ids = {str(x.get("id")) for x in rows if str(x.get("first_seen") or "")[:16] == latest_seen}
+    new_basis = f"最新采集批次 {latest_seen.replace('T',' ')}"
     for x in display_rows:
         x["__is_new"] = str(x.get("id")) in new_ids
-    # 新增也按 first_seen 倒序写入状态文件，保留最近 2000 个 ID 防止无限膨胀
-    seen_file.write_text(
-        json.dumps({"updated_at": datetime.now().isoformat(timespec="seconds"), "ids": sorted(current_ids)[-2000:]}, ensure_ascii=False),
-        encoding="utf-8",
-    )
     print(f"本轮新增标记：{new_basis} {len(new_ids)} 条")
 
     data_js = json.dumps(display_rows, ensure_ascii=False).replace("</", "<\\/")
