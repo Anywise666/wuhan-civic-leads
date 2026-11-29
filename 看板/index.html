@@ -34,13 +34,19 @@
   .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}  .stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 14px}
   .stat b{display:block;font-size:26px;line-height:1.2}
   .stat span{font-size:12px;opacity:.85}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .hero-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:12.5px;line-height:1.4;color:#eaf4fb;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+  .hero-chip b{color:#fff;font-weight:700}
+  .hero-chip-new{background:linear-gradient(135deg,rgba(244,63,94,.30),rgba(190,18,60,.24));border-color:rgba(255,205,214,.45);color:#fff}
+  .hero-chip-new b{color:#fff}
+  .hero-chip-new .glow{width:6px;height:6px;border-radius:50%;background:#ffd7df;box-shadow:0 0 8px #ff8fa3;flex:0 0 auto}
   main{padding:22px 0 8px}
   .tabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line)}
   .tabs button{border:0;background:none;padding:10px 16px;font-size:14.5px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s ease,border-color .15s ease}
   .tabs button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
   .tabs button b{font-size:12px;font-weight:600;color:var(--muted);margin-left:4px}
   .tabs button.on b{color:var(--brand)}
-  .tabpane{display:none}
+  .tabpane{display:none;scroll-margin-top:16px}
   .tabpane.on{display:block}
   .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
   .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;flex:1 1 auto}
@@ -103,9 +109,14 @@
   body.modal-open .card:active,body.modal-open .card:hover{background:#fff;border-color:var(--line);transform:none}
   .card.is-new{border-color:#f0a9b8;border-left:4px solid #e11d48;background:linear-gradient(180deg,#fff7f9 0%,#fff 60%);box-shadow:0 2px 10px rgba(225,29,72,.08)}
   .card.is-new:hover{background:linear-gradient(180deg,#fff1f4 0%,#fff 60%);border-color:#e11d48}
-  .newtag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:#e11d48;white-space:nowrap;letter-spacing:.3px}
-  .newonly{border-color:#e11d48!important;color:#e11d48!important;font-weight:600}
-  .newonly.on{background:#e11d48!important;color:#fff!important;border-color:#e11d48!important}
+  .newtag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:linear-gradient(135deg,#f43f5e,#be123c);white-space:nowrap;letter-spacing:.3px;box-shadow:0 1px 3px rgba(190,18,60,.28)}
+  .newonly{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 12px 0 13px;border:1px solid rgba(225,29,72,.26)!important;border-radius:999px!important;background:linear-gradient(180deg,#fff 0%,#fff5f7 100%)!important;color:#be123c!important;font-size:13.5px;font-weight:600;letter-spacing:.01em;box-shadow:0 1px 2px rgba(15,23,42,.04),inset 0 1px 0 rgba(255,255,255,.9);transition:all .18s ease;white-space:nowrap}
+  .newonly .dot{width:7px;height:7px;border-radius:50%;background:#e11d48;box-shadow:0 0 0 3px rgba(225,29,72,.12);flex:0 0 auto}
+  .newonly .num{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:rgba(225,29,72,.10);color:#be123c;font-size:12px;font-weight:700}
+  .newonly:hover{border-color:rgba(225,29,72,.5)!important;box-shadow:0 4px 14px rgba(225,29,72,.14);transform:translateY(-1px)}
+  .newonly.on{background:linear-gradient(135deg,#f43f5e 0%,#be123c 100%)!important;color:#fff!important;border-color:#be123c!important;box-shadow:0 5px 18px rgba(190,18,60,.32)}
+  .newonly.on .dot{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.22)}
+  .newonly.on .num{background:rgba(255,255,255,.2);color:#fff}
   .stat-new b{color:#ffe0e6}
   tbody tr.is-new{background:#fff7f9}
   tbody tr.is-new:hover{background:#fff1f4}
@@ -152,6 +163,7 @@
     .stat{padding:8px 6px;border-radius:10px}
     .stat b{font-size:19px}
     .stat span{font-size:10.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tabpane{scroll-margin-top:96px}
     .tabs{position:sticky;top:0;z-index:22;background:rgba(246,248,251,.97);backdrop-filter:blur(8px);margin:0 0 4px}
     .tabs button{padding:9px 18px;font-size:15px}
     .toolbar{position:sticky;top:46px;z-index:20;background:rgba(246,248,251,.97);backdrop-filter:blur(8px);padding:8px 0;margin:0 0 10px;flex-wrap:nowrap}
@@ -197,8 +209,10 @@
     <p class="sub">公开网络线索归集 · 每条可溯源 · 投诉人已脱敏 · 剔除官媒/官方已办结事项</p>
     <button id="installBtn" class="installBtn" type="button">安装到桌面</button>
     <div class="stats" id="stats"></div>
-    <div id="socialNote" class="hint" style="margin:10px 0 0"></div>
-    <div id="newNote" class="hint" style="margin:6px 0 0"></div>
+    <div class="hero-chips">
+      <span id="socialNote" class="hero-chip"></span>
+      <span id="newNote" class="hero-chip hero-chip-new"></span>
+    </div>
   </div>
 </header>
 <main class="wrap">
@@ -209,7 +223,7 @@
   <div class="tabpane on" id="paneMain">
   <div class="toolbar">
     <input id="q" type="search" placeholder="搜索标题、摘要、承办单位、编号…">
-    <button id="newOnly" class="newonly" type="button" title="只看本轮新增线索">🆕 本轮新增 <b id="newCountBtn">0</b></button>
+    <button id="newOnly" class="newonly" type="button" title="只看本轮新增线索"><span class="dot"></span>本轮新增 <span class="num" id="newCountBtn">0</span></button>
     <button id="filterToggle" class="filterToggle" type="button">筛选</button>
     <div class="filters" id="filters">
       <select id="cat"><option value="">全部类别</option></select>
@@ -396,7 +410,7 @@ function renderSocial(){
       <div class="meta">关键词：${esc(s.keyword||"")} · <a href="${esc(s.url)}" target="_blank" rel="noopener">查看原帖</a> · <button class="copybtn" type="button" data-url="${esc(s.url)}">复制链接</button> · 未核验</div>
     </article>`).join("");
   }
-  note.textContent = `另有社媒发现 ${SOCIAL.length} 条（未核验，请自行甄别，点上方「社媒发现」标签查看）`;
+  note.textContent = `◈ 另有社媒发现 ${SOCIAL.length} 条 · 未核验，请自行甄别（点上方「社媒发现」标签查看）`;
   document.getElementById("navSoc").textContent = String(SOCIAL.length);
   document.getElementById("tabSocialCount").textContent = String(SOCIAL.length);
 }
@@ -516,7 +530,15 @@ function initNavCounts(){
   document.getElementById("tabMainCount").textContent = String(DATA.length);
 }
 
-function switchTab(name){
+// 滚动到条目顶部（当前激活的标签面板），而不是页面全局顶部；
+// 配合 .tabpane 的 scroll-margin-top 避开吸顶的标签栏/工具栏
+function scrollToEntries(name){
+  const pane = document.getElementById(name==="social" ? "paneSocial" : "paneMain");
+  if(pane){ pane.scrollIntoView({behavior:"smooth", block:"start"}); }
+  else { window.scrollTo({top:0, behavior:"smooth"}); }
+}
+
+function switchTab(name, opts){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.tab===name));
   document.getElementById("paneMain").classList.toggle("on", name==="main");
   document.getElementById("paneSocial").classList.toggle("on", name==="social");
@@ -525,7 +547,7 @@ function switchTab(name){
     const isSoc = (b.dataset.cat || "") === "__social";
     b.classList.toggle("on", name==="social" ? isSoc : !isSoc && (b.dataset.cat||"")===(cat.value||""));
   });
-  window.scrollTo({top:0, behavior:"smooth"});
+  if(!opts || opts.scroll !== false){ scrollToEntries(name); }
 }
 
 document.getElementById("tabs").addEventListener("click", e=>{
@@ -557,10 +579,10 @@ document.getElementById("socialFilter").addEventListener("click", e=>{
 document.getElementById("bottomnav").addEventListener("click", e=>{
   const b = e.target.closest("button[data-cat]"); if(!b) return;
   if(b.dataset.cat === "__social"){
-    switchTab("social");
+    switchTab("social");  // 定位到社媒条目顶部
     return;
   }
-  switchTab("main");
+  switchTab("main", {scroll:false});
   cat.value = b.dataset.cat || "";
   render();
   requestAnimationFrame(()=>{
@@ -569,7 +591,7 @@ document.getElementById("bottomnav").addEventListener("click", e=>{
       const g = document.querySelector(`.grp[data-cat="${c}"]`);
       if(g){ g.scrollIntoView({behavior:"smooth", block:"start"}); return; }
     }
-    window.scrollTo({top:0, behavior:"smooth"});
+    scrollToEntries("main");  // 全部：定位到正式线索条目顶部
   });
 });
 document.getElementById("close").addEventListener("click", closeModal);
@@ -596,9 +618,9 @@ document.addEventListener("click", e=>{
   if(!filtersEl.contains(e.target) && e.target.id !== "filterToggle") filtersEl.classList.remove("open");
 });
 
-document.getElementById("gen").textContent = "生成时间：" + "2026-11-29 09:33 · 台账共 124 条" + " · 共 " + DATA.length + " 条 · 覆盖窗口 2026-10-26 至 2026-11-25";
+document.getElementById("gen").textContent = "生成时间：" + "2026-11-29 09:48 · 台账共 124 条" + " · 共 " + DATA.length + " 条 · 覆盖窗口 2026-10-26 至 2026-11-25";
 document.getElementById("newCountBtn").textContent = String(NEW_COUNT);
-document.getElementById("newNote").innerHTML = NEW_COUNT > 0 ? `🆕 <b style="color:#e11d48">本轮新增 ${NEW_COUNT} 条</b>（${NEW_BASIS}）· 已用红色标记，点上方「本轮新增」按钮可只看新增` : "本轮无新增线索";
+document.getElementById("newNote").innerHTML = NEW_COUNT > 0 ? `<span class="glow"></span><b>本轮新增 ${NEW_COUNT} 条</b> · ${NEW_BASIS} · 已标红，点「本轮新增」可只看新线索` : `<span class="glow" style="background:#cbd5e1;box-shadow:none"></span>本轮无新增线索`;
 initSelects(); initNavCounts(); renderStats(sorted); render(); renderSocial();
 
 let deferredPrompt = null;
