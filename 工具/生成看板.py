@@ -131,11 +131,14 @@ TEMPLATE = r"""<!DOCTYPE html>
   .social{margin-top:28px;scroll-margin-top:96px}
   .social h2{font-size:18px;margin:0 0 6px}
   .social .warn{color:#a3122b;font-size:12.5px;margin:0 0 12px;line-height:1.7}
-  .social-filter{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+  .social-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+  .social-filter{display:flex;gap:8px;flex-wrap:wrap;margin:0}
+  .social-tools .newonly{height:34px;font-size:12.5px}
   .social-filter button{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:4px 12px;font-size:12.5px;cursor:pointer}
   .social-filter button.on{background:var(--brand);border-color:var(--brand);color:#fff}
   .social-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .scard{background:#fff;border:1px solid #f3d2d8;border-left:4px solid #c8102e;border-radius:10px;padding:10px 12px}
+  .scard.is-new{border-color:#f0a9b8;border-left-color:#e11d48;background:linear-gradient(180deg,#fff7f9 0%,#fff 55%);box-shadow:0 2px 10px rgba(225,29,72,.08)}
   .scard h3{margin:4px 0 6px;font-size:14px;line-height:1.45}
   .scard p{margin:0 0 6px;font-size:12.5px;color:#475569;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .scard .meta{font-size:11.5px;color:var(--muted)}
@@ -301,7 +304,10 @@ TEMPLATE = r"""<!DOCTYPE html>
   <section id="social" class="social">
     <h2>社媒发现（未核验，请自行甄别）</h2>
     <p class="warn">以下内容来自小红书等用户发帖，仅作线索发现，未经官方核实，不构成事实认定；请自行甄别，注意保护个人信息。<br>手机端跳转 App 可能失败（笔记被删/私密/深链限制）：可点「复制链接」在浏览器或 App 内打开，或按标题搜索。</p>
-    <div class="social-filter" id="socialFilter"></div>
+    <div class="social-tools">
+      <div class="social-filter" id="socialFilter"></div>
+      <button id="socialNewOnly" class="newonly" type="button" title="只看本轮新增社媒线索"><span class="dot"></span>本轮新增 <span class="num" id="socNewCountBtn">0</span></button>
+    </div>
     <div id="socialCards" class="social-cards"></div>
   </section>
   </div>
@@ -311,7 +317,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div id="gen"></div>
     <div style="margin-top:6px">数据来源：武汉市政府门户“来信公示”、委办局来信公示、武汉城市留言板、人民网领导留言板、黑猫投诉等公开页面。投诉人信息已按规范脱敏，不含身份证号、房号等敏感信息；内容仅反映公开页面记载，不构成对事实的最终认定。</div>
     <div style="margin-top:6px">来源标签：<span class="srcb src-off">官方</span>政府/官方平台 · <span class="srcb src-media">媒体</span>官媒报道 · <span class="srcb src-plat">平台</span>黑猫等投诉平台 · <span class="srcb src-soc">社媒</span>用户发布，未核验</div>
-    <div style="margin-top:6px">维护：服务器 systemd 定时任务，每 12 小时自动归集；台账与逐期报告见 GitHub 仓库。</div>
+    <div style="margin-top:6px">维护：服务器 systemd 定时任务，每 6 小时自动归集；台账与逐期报告见 GitHub 仓库。</div>
     <div style="margin-top:6px">__CB_STATUS__</div>
     <div style="margin-top:6px">访问不畅时：请稍后重试，或向分享者索取离线 HTML 文件（本站支持 PWA 离线查看）。</div>
   </div>
@@ -345,8 +351,10 @@ const DATA = __DATA__;
 const SOCIAL = __SOCIAL__;
 const NEW_COUNT = __NEWCOUNT__;
 const NEW_BASIS = __NEWBASIS__;
+const SOC_NEW_COUNT = __SOCNEWCOUNT__;
 let socialPlat = "";
 let newOnly = false;
+let socialNewOnly = false;
 
 const esc = s => String(s == null ? "" : s)
   .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
@@ -440,14 +448,19 @@ function renderSocial(){
     `<button type="button" data-plat="${p}" class="${socialPlat===p?"on":""}">${p||"全部"} ${counts[p]||0}</button>`
   ).join("");
 
-  // 按发现时间倒序：最新的排最前，避免旧的（如昨天）排在今天前面
-  const list = (socialPlat ? SOCIAL.filter(s=>s.platform===socialPlat) : SOCIAL.slice())
-    .sort((a,b)=> String(b.found_at||"").localeCompare(String(a.found_at||"")));
+  // 平台筛选 + 本轮新增筛选，按发现时间倒序：最新的排最前
+  const list = SOCIAL.filter(s=>{
+    if(socialPlat && s.platform!==socialPlat) return false;
+    if(socialNewOnly && !s.__is_new) return false;
+    return true;
+  }).sort((a,b)=> String(b.found_at||"").localeCompare(String(a.found_at||"")));
+  // 同步「只看新增」按钮激活态
+  document.getElementById("socialNewOnly").classList.toggle("on", socialNewOnly);
   if(!list.length){
-    el.innerHTML = '<div class="empty">本期暂无社媒发现</div>';
+    el.innerHTML = `<div class="empty">${socialNewOnly?"本轮无新增社媒线索":"本期暂无社媒发现"}</div>`;
   } else {
-    el.innerHTML = list.map(s=>`<article class="scard">
-      <div class="top"><span class="srcb ${platClass(s.platform)}">${esc(s.platform||"社媒")}</span><span class="date">${esc(fmtDate(s.found_at))} 发现</span></div>
+    el.innerHTML = list.map(s=>`<article class="scard${s.__is_new?" is-new":""}">
+      <div class="top">${s.__is_new?'<span class="newtag">本轮新增</span>':""}<span class="srcb ${platClass(s.platform)}">${esc(s.platform||"社媒")}</span><span class="date">${esc(fmtDate(s.found_at))} 发现</span></div>
       <h3>${esc(s.title)}</h3>
       <p>${esc(s.summary)}</p>
       <div class="meta">关键词：${esc(s.keyword||"")} · <a href="${esc(s.url)}" target="_blank" rel="noopener">查看原帖</a> · <button class="copybtn" type="button" data-url="${esc(s.url)}">复制链接</button> · 未核验</div>
@@ -619,6 +632,12 @@ document.getElementById("socialFilter").addEventListener("click", e=>{
   renderSocial();
 });
 
+// 社媒只看本轮新增
+document.getElementById("socialNewOnly").addEventListener("click", ()=>{
+  socialNewOnly = !socialNewOnly;
+  renderSocial();
+});
+
 document.getElementById("bottomnav").addEventListener("click", e=>{
   const b = e.target.closest("button[data-cat]"); if(!b) return;
   if(b.dataset.cat === "__social"){
@@ -644,7 +663,7 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); });
   const el=document.getElementById(id);
   el.addEventListener(el.tagName==="INPUT"?"input":"change", render);
 });
-reset.addEventListener("click", ()=>{ document.getElementById("q").value=""; cat.value=""; document.getElementById("status").value=""; src.value=""; document.getElementById("srctype").value=""; document.getElementById("sort").value="date_desc"; document.getElementById("filters").classList.remove("open"); socialPlat=""; newOnly=false; document.getElementById("newOnly").classList.remove("on"); render(); renderSocial(); });
+reset.addEventListener("click", ()=>{ document.getElementById("q").value=""; cat.value=""; document.getElementById("status").value=""; src.value=""; document.getElementById("srctype").value=""; document.getElementById("sort").value="date_desc"; document.getElementById("filters").classList.remove("open"); socialPlat=""; newOnly=false; socialNewOnly=false; document.getElementById("newOnly").classList.remove("on"); render(); renderSocial(); });
 
 // 只看本轮新增：切换筛选状态并重绘
 document.getElementById("newOnly").addEventListener("click", ()=>{
@@ -663,6 +682,7 @@ document.addEventListener("click", e=>{
 
 document.getElementById("gen").textContent = "生成时间：" + __GEN__ + " · 共 " + DATA.length + " 条 · 覆盖窗口 __WINDOW__";
 document.getElementById("newCountBtn").textContent = String(NEW_COUNT);
+document.getElementById("socNewCountBtn").textContent = String(SOC_NEW_COUNT);
 document.getElementById("newNote").innerHTML = NEW_COUNT > 0 ? `<span class="glow"></span><b>本轮新增 ${NEW_COUNT} 条</b> · ${NEW_BASIS} · 已标红，点「本轮新增」可只看新线索` : `<span class="glow" style="background:#cbd5e1;box-shadow:none"></span>本轮无新增线索`;
 initSelects(); initNavCounts(); renderStats(sorted); render(); renderSocial();
 
@@ -803,6 +823,15 @@ def main() -> int:
         x["__is_new"] = str(x.get("id")) in new_ids
     print(f"本轮新增标记：{new_basis} {len(new_ids)} 条")
 
+    # 社媒新增：同样按 found_at 最新批次（与正式线索同轮采集，规则一致、幂等）
+    latest_social = max((str(s.get("found_at") or "")[:16] for s in social_rows), default="")
+    social_new_count = 0
+    for s in social_rows:
+        s["__is_new"] = str(s.get("found_at") or "")[:16] == latest_social
+        if s["__is_new"]:
+            social_new_count += 1
+    print(f"社媒本轮新增标记：最新批次 {latest_social.replace('T',' ')} {social_new_count} 条")
+
     data_js = json.dumps(display_rows, ensure_ascii=False).replace("</", "<\\/")
     gen = datetime.now().strftime("%Y-%m-%d %H:%M") + " · " + cap_note
     window = "2026-10-26 至 2026-11-25"
@@ -825,6 +854,7 @@ def main() -> int:
         .replace("__WINDOW__", window)
         .replace("__NEWCOUNT__", str(len(new_ids)))
         .replace("__NEWBASIS__", json.dumps(new_basis, ensure_ascii=False))
+        .replace("__SOCNEWCOUNT__", str(social_new_count))
         .replace("__CB_STATUS__", cb_status)
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)
