@@ -73,21 +73,21 @@ TEMPLATE = r"""<!DOCTYPE html>
   .kicker{font-size:13px;letter-spacing:.18em;opacity:.8;margin-bottom:6px}
   h1{margin:0 0 6px;font-size:30px;letter-spacing:.02em}
   .sub{margin:0 0 14px;opacity:.86;font-size:14px}
-  .update-banner{display:inline-flex;align-items:center;gap:10px;padding:9px 15px;border-radius:11px;background:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.30);box-shadow:0 3px 10px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.18);font-size:13.5px;color:#eaf4fb;line-height:1.5;margin:0 0 18px;backdrop-filter:blur(8px);max-width:100%}
-  .update-banner .clock{font-size:17px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}
-  .update-banner b{font-weight:700;color:#fff}
-  .update-banner .sep{opacity:.45;margin:0 2px}
-  .update-banner .times{color:#fff;font-variant-numeric:tabular-nums}
   .installBtn{display:none}
   .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}  .stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 14px}
   .stat b{display:block;font-size:26px;line-height:1.2}
   .stat span{font-size:12px;opacity:.85}
-  .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .hero-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:12.5px;line-height:1.4;color:#eaf4fb;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-  .hero-chip b{color:#fff;font-weight:700}
-  .hero-chip-new{background:linear-gradient(135deg,rgba(244,63,94,.30),rgba(190,18,60,.24));border-color:rgba(255,205,214,.45);color:#fff}
-  .hero-chip-new b{color:#fff}
-  .hero-chip-new .glow{width:6px;height:6px;border-radius:50%;background:#ffd7df;box-shadow:0 0 8px #ff8fa3;flex:0 0 auto}
+  /* 信息面板：三条信息统一为「图标 + 主标题 + 副说明」行，整齐对齐 */
+  .info-panel{display:flex;flex-direction:column;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);border-radius:13px;overflow:hidden;margin:14px 0 0;backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.10)}
+  .info-row{display:flex;align-items:center;gap:12px;padding:11px 14px;background:rgba(255,255,255,.045)}
+  .info-row + .info-row{border-top:1px solid rgba(255,255,255,.10)}
+  .info-row .ico{flex:0 0 30px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;background:rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+  .info-row .txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;font-size:13.5px;line-height:1.45;color:#eaf4fb}
+  .info-row .txt b{color:#fff;font-weight:700}
+  .info-row .sub-line{font-size:12px;opacity:.82;font-variant-numeric:tabular-nums}
+  .info-row.is-new{background:linear-gradient(90deg,rgba(244,63,94,.20),rgba(190,18,60,.07))}
+  .info-row.is-new .ico{background:linear-gradient(135deg,#f43f5e,#be123c);box-shadow:0 2px 8px rgba(190,18,60,.4)}
+  .info-row.is-new .txt b{color:#ffe4ea}
   main{padding:22px 0 8px}
   .tabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line)}
   .tabs button{border:0;background:none;padding:10px 16px;font-size:14.5px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s ease,border-color .15s ease}
@@ -210,7 +210,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     .sub{font-size:12.5px;margin-bottom:14px}
     .stats{grid-template-columns:repeat(4,1fr);gap:8px}
     .social-cards{grid-template-columns:1fr}
-    .installBtn{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:7px 14px;font-size:13px}
+    .installBtn{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto 0;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.38);color:#fff;border-radius:999px;padding:7px 18px;font-size:12.5px}
     .stat{padding:8px 6px;border-radius:10px}
     .stat b{font-size:19px}
     .stat span{font-size:10.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -257,17 +257,23 @@ TEMPLATE = r"""<!DOCTYPE html>
   <div class="wrap">
     <div class="kicker">武汉市 · 民生与涉企诉求线索库</div>
     <h1>武汉诉求线索看板</h1>
-    <p class="sub">公开网络线索归集 · 每条可溯源 · 投诉人已脱敏 · 剔除官媒/官方已办结事项</p>
-    <div class="update-banner" role="status" aria-live="polite">
-      <span class="clock">🕕</span>
-      <span>数据<b>每 6 小时</b>自动更新<span class="sep"> · </span><span class="times">00:00 / 06:00 / 12:00 / 18:00</span><span class="sep"> · </span>最近更新 <b id="lastUpdate">—</b></span>
+    <p class="sub">公开线索归集 · 可溯源 · 已脱敏 · 剔除已办结事项</p>
+    <div class="info-panel">
+      <div class="info-row" role="status" aria-live="polite">
+        <span class="ico">🕕</span>
+        <span class="txt"><span>数据<b>每 6 小时</b>自动更新</span><span class="sub-line">更新时刻 00:00 / 06:00 / 12:00 / 18:00 · 最近更新 <b id="lastUpdate">—</b></span></span>
+      </div>
+      <div class="info-row" id="socialRow">
+        <span class="ico">◈</span>
+        <span class="txt" id="socialNote"></span>
+      </div>
+      <div class="info-row is-new" id="newRow">
+        <span class="ico">🆕</span>
+        <span class="txt" id="newNote"></span>
+      </div>
     </div>
-    <button id="installBtn" class="installBtn" type="button">安装到桌面</button>
     <div class="stats" id="stats"></div>
-    <div class="hero-chips">
-      <span id="socialNote" class="hero-chip"></span>
-      <span id="newNote" class="hero-chip hero-chip-new"></span>
-    </div>
+    <button id="installBtn" class="installBtn" type="button">安装到桌面</button>
   </div>
 </header>
 <main class="wrap">
@@ -475,7 +481,7 @@ function renderSocial(){
       <div class="meta">关键词：${esc(s.keyword||"")} · <a href="${esc(s.url)}" target="_blank" rel="noopener">查看原帖</a> · <button class="copybtn" type="button" data-url="${esc(s.url)}">复制链接</button> · 未核验</div>
     </article>`).join("");
   }
-  note.textContent = `◈ 另有社媒发现 ${SOCIAL.length} 条 · 未核验，请自行甄别（点上方「社媒发现」标签查看）`;
+  note.innerHTML = `<span>另有<b>社媒发现 ${SOCIAL.length} 条</b></span><span class="sub-line">未核验、请自行甄别 · 点标签页「社媒发现」查看，可只看本轮新增</span>`;
   document.getElementById("navSoc").textContent = String(SOCIAL.length);
   document.getElementById("tabSocialCount").textContent = String(SOCIAL.length);
 }
@@ -693,7 +699,7 @@ document.getElementById("gen").textContent = "生成时间：" + __GEN__ + " · 
 document.getElementById("lastUpdate").textContent = NEW_BASIS.replace("最新采集批次","").trim();
 document.getElementById("newCountBtn").textContent = String(NEW_COUNT);
 document.getElementById("socNewCountBtn").textContent = String(SOC_NEW_COUNT);
-document.getElementById("newNote").innerHTML = NEW_COUNT > 0 ? `<span class="glow"></span><b>本轮新增 ${NEW_COUNT} 条</b> · ${NEW_BASIS} · 已标红，点「本轮新增」可只看新线索` : `<span class="glow" style="background:#cbd5e1;box-shadow:none"></span>本轮无新增线索`;
+document.getElementById("newNote").innerHTML = NEW_COUNT > 0 ? `<span>本轮新增 <b>${NEW_COUNT} 条</b>（正式线索）</span><span class="sub-line">${NEW_BASIS} · 已标红，点「本轮新增」按钮可只看新线索</span>` : `<span>本轮无新增线索</span><span class="sub-line">${NEW_BASIS}</span>`;
 initSelects(); initNavCounts(); renderStats(sorted); render(); renderSocial();
 
 let deferredPrompt = null;
