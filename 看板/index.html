@@ -29,7 +29,12 @@
   .hero{background:linear-gradient(135deg,#0b3d5c 0%,#155e85 70%,#1d6f9c 100%);color:#fff;padding:34px 0 28px}
   .kicker{font-size:13px;letter-spacing:.18em;opacity:.8;margin-bottom:6px}
   h1{margin:0 0 6px;font-size:30px;letter-spacing:.02em}
-  .sub{margin:0 0 20px;opacity:.86;font-size:14px}
+  .sub{margin:0 0 14px;opacity:.86;font-size:14px}
+  .update-banner{display:inline-flex;align-items:center;gap:10px;padding:9px 15px;border-radius:11px;background:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.30);box-shadow:0 3px 10px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.18);font-size:13.5px;color:#eaf4fb;line-height:1.5;margin:0 0 18px;backdrop-filter:blur(8px);max-width:100%}
+  .update-banner .clock{font-size:17px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}
+  .update-banner b{font-weight:700;color:#fff}
+  .update-banner .sep{opacity:.45;margin:0 2px}
+  .update-banner .times{color:#fff;font-variant-numeric:tabular-nums}
   .installBtn{display:none}
   .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}  .stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 14px}
   .stat b{display:block;font-size:26px;line-height:1.2}
@@ -210,6 +215,10 @@
     <div class="kicker">武汉市 · 民生与涉企诉求线索库</div>
     <h1>武汉诉求线索看板</h1>
     <p class="sub">公开网络线索归集 · 每条可溯源 · 投诉人已脱敏 · 剔除官媒/官方已办结事项</p>
+    <div class="update-banner" role="status" aria-live="polite">
+      <span class="clock">🕕</span>
+      <span>数据<b>每 6 小时</b>自动更新<span class="sep"> · </span><span class="times">00:00 / 06:00 / 12:00 / 18:00</span><span class="sep"> · </span>最近更新 <b id="lastUpdate">—</b></span>
+    </div>
     <button id="installBtn" class="installBtn" type="button">安装到桌面</button>
     <div class="stats" id="stats"></div>
     <div class="hero-chips">
@@ -637,7 +646,8 @@ document.addEventListener("click", e=>{
   if(!filtersEl.contains(e.target) && e.target.id !== "filterToggle") filtersEl.classList.remove("open");
 });
 
-document.getElementById("gen").textContent = "生成时间：" + "2026-11-29 10:03 · 台账共 124 条" + " · 共 " + DATA.length + " 条 · 覆盖窗口 2026-10-26 至 2026-11-25";
+document.getElementById("gen").textContent = "生成时间：" + "2026-11-29 10:08 · 台账共 124 条" + " · 共 " + DATA.length + " 条 · 覆盖窗口 2026-10-26 至 2026-11-25";
+document.getElementById("lastUpdate").textContent = NEW_BASIS.replace("最新采集批次","").trim();
 document.getElementById("newCountBtn").textContent = String(NEW_COUNT);
 document.getElementById("socNewCountBtn").textContent = String(SOC_NEW_COUNT);
 document.getElementById("newNote").innerHTML = NEW_COUNT > 0 ? `<span class="glow"></span><b>本轮新增 ${NEW_COUNT} 条</b> · ${NEW_BASIS} · 已标红，点「本轮新增」可只看新线索` : `<span class="glow" style="background:#cbd5e1;box-shadow:none"></span>本轮无新增线索`;
