@@ -144,6 +144,15 @@ TEMPLATE = r"""<!DOCTYPE html>
   .card:hover{background:#f7fbfe;border-color:#c9dce8}
   .card:active{background:#eef6fb;transform:scale(.995)}
   body.modal-open .card:active,body.modal-open .card:hover{background:#fff;border-color:var(--line);transform:none}
+  .card.is-new{border-color:#f0a9b8;border-left:4px solid #e11d48;background:linear-gradient(180deg,#fff7f9 0%,#fff 60%);box-shadow:0 2px 10px rgba(225,29,72,.08)}
+  .card.is-new:hover{background:linear-gradient(180deg,#fff1f4 0%,#fff 60%);border-color:#e11d48}
+  .newtag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:#e11d48;white-space:nowrap;letter-spacing:.3px}
+  .newonly{border-color:#e11d48!important;color:#e11d48!important;font-weight:600}
+  .newonly.on{background:#e11d48!important;color:#fff!important;border-color:#e11d48!important}
+  .stat-new b{color:#ffe0e6}
+  tbody tr.is-new{background:#fff7f9}
+  tbody tr.is-new:hover{background:#fff1f4}
+  body.modal-open tbody tr.is-new:hover{background:#fff7f9}
   .card .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
   .card h3{margin:0 0 6px;font-size:15.5px;line-height:1.45;font-weight:600}
   .card .meta{color:var(--muted);font-size:12px;display:flex;flex-wrap:wrap;gap:6px}
@@ -232,6 +241,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <button id="installBtn" class="installBtn" type="button">安装到桌面</button>
     <div class="stats" id="stats"></div>
     <div id="socialNote" class="hint" style="margin:10px 0 0"></div>
+    <div id="newNote" class="hint" style="margin:6px 0 0"></div>
   </div>
 </header>
 <main class="wrap">
@@ -242,6 +252,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   <div class="tabpane on" id="paneMain">
   <div class="toolbar">
     <input id="q" type="search" placeholder="搜索标题、摘要、承办单位、编号…">
+    <button id="newOnly" class="newonly" type="button" title="只看本轮新增线索">🆕 本轮新增 <b id="newCountBtn">0</b></button>
     <button id="filterToggle" class="filterToggle" type="button">筛选</button>
     <div class="filters" id="filters">
       <select id="cat"><option value="">全部类别</option></select>
@@ -318,7 +329,10 @@ TEMPLATE = r"""<!DOCTYPE html>
 <script>
 const DATA = __DATA__;
 const SOCIAL = __SOCIAL__;
+const NEW_COUNT = __NEWCOUNT__;
+const NEW_BASIS = __NEWBASIS__;
 let socialPlat = "";
+let newOnly = false;
 
 const esc = s => String(s == null ? "" : s)
   .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
@@ -372,8 +386,9 @@ function sortBy(mode){
 
 function cardHtml(x){
   const idx = sorted.indexOf(x);
-  return `<article class="card" data-i="${idx}">
+  return `<article class="card${x.__is_new?" is-new":""}" data-i="${idx}">
       <div class="top">
+        ${x.__is_new?'<span class="newtag">本轮新增</span>':""}
         <span class="badge ${statusClass(x.status)}">${esc(x.status)}</span>
         <span class="${catClass(x.category)}">${esc(x.category)}</span>
         <span class="srcb ${srcClass(x)}">${sourceType(x)}</span>
@@ -444,6 +459,7 @@ function render(){
   const c=cat.value, s=document.getElementById("status").value, sr=src.value;
   const st=document.getElementById("srctype").value;
   const list=sorted.filter(x=>{
+    if(newOnly && !x.__is_new) return false;
     if(c && x.category!==c) return false;
     if(s && x.status!==s) return false;
     if(sr && x.channel!==sr) return false;
@@ -462,8 +478,8 @@ function render(){
   }
   rows.innerHTML = list.map((x,i)=>{
     const idx = sorted.indexOf(x);
-    return `<tr data-i="${idx}">
-      <td class="id">${esc(x.id)}</td>
+    return `<tr class="${x.__is_new?"is-new":""}" data-i="${idx}">
+      <td class="id">${x.__is_new?'<span class="newtag">新</span> ':""}${esc(x.id)}</td>
       <td><span class="${catClass(x.category)}">${esc(x.category)}</span></td>
       <td class="title">${esc(x.title)}</td>
       <td class="src"><span class="srcb ${srcClass(x)}">${sourceType(x)}</span>${esc(x.channel)}</td>
@@ -606,7 +622,15 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); });
   const el=document.getElementById(id);
   el.addEventListener(el.tagName==="INPUT"?"input":"change", render);
 });
-reset.addEventListener("click", ()=>{ document.getElementById("q").value=""; cat.value=""; document.getElementById("status").value=""; src.value=""; document.getElementById("srctype").value=""; document.getElementById("sort").value="date_desc"; document.getElementById("filters").classList.remove("open"); socialPlat=""; render(); renderSocial(); });
+reset.addEventListener("click", ()=>{ document.getElementById("q").value=""; cat.value=""; document.getElementById("status").value=""; src.value=""; document.getElementById("srctype").value=""; document.getElementById("sort").value="date_desc"; document.getElementById("filters").classList.remove("open"); socialPlat=""; newOnly=false; document.getElementById("newOnly").classList.remove("on"); render(); renderSocial(); });
+
+// 只看本轮新增：切换筛选状态并重绘
+document.getElementById("newOnly").addEventListener("click", ()=>{
+  newOnly = !newOnly;
+  document.getElementById("newOnly").classList.toggle("on", newOnly);
+  switchTab("main");
+  render();
+});
 
 const filtersEl = document.getElementById("filters");
 document.getElementById("filterToggle").addEventListener("click", ()=>filtersEl.classList.toggle("open"));
@@ -616,6 +640,8 @@ document.addEventListener("click", e=>{
 });
 
 document.getElementById("gen").textContent = "生成时间：" + __GEN__ + " · 共 " + DATA.length + " 条 · 覆盖窗口 __WINDOW__";
+document.getElementById("newCountBtn").textContent = String(NEW_COUNT);
+document.getElementById("newNote").innerHTML = NEW_COUNT > 0 ? `🆕 <b style="color:#e11d48">本轮新增 ${NEW_COUNT} 条</b>（${NEW_BASIS}）· 已用红色标记，点上方「本轮新增」按钮可只看新增` : "本轮无新增线索";
 initSelects(); initNavCounts(); renderStats(sorted); render(); renderSocial();
 
 let deferredPrompt = null;
@@ -744,6 +770,31 @@ def main() -> int:
     print(f"社媒清洗：原始 {len(social_raw)} 条，剔除非社媒 {dropped_nonsocial} 条，剔除与台账重复 {dropped_dup} 条，保留 {len(social_rows)} 条")
 
     display_rows, cap_note = cap_rows(rows)
+
+    # 本轮新增：对比上次生成看板时记录的 ID 集合，差集即本轮新增。
+    # 首次运行（无状态文件）时，用 first_seen 最新日期批次作为新增，避免把全部历史标成新。
+    seen_file = BASE / "数据" / "看板已见ids.json"
+    current_ids = {str(x.get("id")) for x in rows if x.get("id")}
+    try:
+        prev_ids = set(json.loads(seen_file.read_text(encoding="utf-8")).get("ids", []))
+    except Exception:
+        prev_ids = set()
+    if prev_ids:
+        new_ids = current_ids - prev_ids
+        new_basis = "较上轮新增"
+    else:
+        latest_day = max((str(x.get("first_seen") or "")[:10] for x in rows), default="")
+        new_ids = {str(x.get("id")) for x in rows if str(x.get("first_seen") or "")[:10] == latest_day}
+        new_basis = "首轮以最新采集日标注"
+    for x in display_rows:
+        x["__is_new"] = str(x.get("id")) in new_ids
+    # 新增也按 first_seen 倒序写入状态文件，保留最近 2000 个 ID 防止无限膨胀
+    seen_file.write_text(
+        json.dumps({"updated_at": datetime.now().isoformat(timespec="seconds"), "ids": sorted(current_ids)[-2000:]}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    print(f"本轮新增标记：{new_basis} {len(new_ids)} 条")
+
     data_js = json.dumps(display_rows, ensure_ascii=False).replace("</", "<\\/")
     gen = datetime.now().strftime("%Y-%m-%d %H:%M") + " · " + cap_note
     window = "2026-10-26 至 2026-11-25"
@@ -764,6 +815,8 @@ def main() -> int:
         .replace("__SOCIAL__", json.dumps(social_rows, ensure_ascii=False).replace("</", "<\\/"))
         .replace("__GEN__", json.dumps(gen, ensure_ascii=False))
         .replace("__WINDOW__", window)
+        .replace("__NEWCOUNT__", str(len(new_ids)))
+        .replace("__NEWBASIS__", json.dumps(new_basis, ensure_ascii=False))
         .replace("__CB_STATUS__", cb_status)
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)
