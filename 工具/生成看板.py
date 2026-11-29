@@ -600,12 +600,14 @@ function initNavCounts(){
   document.getElementById("tabMainCount").textContent = String(DATA.length);
 }
 
-// 滚动到条目顶部（当前激活的标签面板），而不是页面全局顶部；
-// 配合 .tabpane 的 scroll-margin-top 避开吸顶的标签栏/工具栏
+// 滚动到标签栏（吸顶栏本身），让 hero 完整滚出视野、条目紧贴标签栏下方；
+// 这样不会因 pane 的 scroll-margin 残留空白而露出 hero 底部的「安装到桌面」按钮
 function scrollToEntries(name){
-  const pane = document.getElementById(name==="social" ? "paneSocial" : "paneMain");
-  if(pane){ pane.scrollIntoView({behavior:"smooth", block:"start"}); }
-  else { window.scrollTo({top:0, behavior:"smooth"}); }
+  const tabs = document.getElementById("tabs");
+  if(!tabs){ window.scrollTo({top:0, behavior:"smooth"}); return; }
+  // 直接滚到标签栏绝对位置，让上方 hero 完整离开视野、标签栏紧贴顶部
+  const y = tabs.getBoundingClientRect().top + window.pageYOffset;
+  window.scrollTo({top:y, behavior:"smooth"});
 }
 
 function switchTab(name, opts){
