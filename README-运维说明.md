@@ -33,6 +33,7 @@
 
 1. ~~DeepSeek API Key~~ 已弃用：模型改走 WorkBuddy 免费桥（默认 `hy4flash-free`，credit=0），见 [部署/服务器WorkBuddy改造.md](部署/服务器WorkBuddy改造.md)。原 `DEEPSEEK_API_KEY` 行仍保留在 `/etc/wuhan-leads.env` 作备用，回滚方法见该文档。
 2. ~~GitHub Deploy key 上线~~ 已完成：`/opt/wuhan-leads/.ssh_deploy_key` 已配 remote 并验证可推送；run.sh 推送前加 `git fetch && git rebase origin/main`，双机维护不再冲突。
+   - 例外（实测 2026-11-30）：若 `git fetch` 提示 `forced update`（远端重写历史，如清理 `.work/` 的 force push），**不要 rebase**（会逐个重放、冲突成灾）。先确认本地改动已包含在远端（比对提交信息/内容），再 `git reset --hard origin/main` 对齐。该次对齐后本地 `HEAD=adc6a9a`、`rev-list=0 0`。
 
 ## 素材同步
 
