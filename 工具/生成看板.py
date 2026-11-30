@@ -385,11 +385,11 @@ const fmtDate = s => {
   const t = String(s).replace("T"," ").replace("+08:00","");
   return t.length >= 16 ? t.slice(0,16) : t.slice(0,10);
 };
-const hasPostTime = x => !!(x.post_time && String(x.post_time).trim());
+const hasPostTime = x => /^\d{4}-\d{2}-\d{2}/.test(String(x.post_time || ""));
 const pageTimeOf = x => String(x.published_at || x.page_date || "");
 const sortTimeOf = (x, mode) => mode === "page_desc" ? pageTimeOf(x)
   : mode === "found_desc" ? String(x.first_seen || x.last_verified || "")
-  : String(x.post_time || pageTimeOf(x));
+  : (hasPostTime(x) ? String(x.post_time).replace(" ", "T") : pageTimeOf(x));
 function timeCell(x){
   if(hasPostTime(x)) return `<span class="tlab tlab-post">留言</span>${esc(fmtDate(x.post_time))}`;
   return `<span class="tlab tlab-page">发布</span>${esc(fmtDate(pageTimeOf(x)))}`;
