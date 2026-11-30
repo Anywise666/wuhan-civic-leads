@@ -10,4 +10,5 @@ logs/
 wb-bridge/
 部署/*.bak-workbuddy
 .work/
+数据/*.bak-backfill
 
