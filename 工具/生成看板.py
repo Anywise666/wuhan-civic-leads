@@ -124,6 +124,9 @@ TEMPLATE = r"""<!DOCTYPE html>
   .title{font-weight:600}
   .src{color:var(--muted);font-size:12.5px;white-space:nowrap}
   .date{color:var(--muted);font-size:12.5px;white-space:nowrap}
+  .tlab{display:inline-block;font-size:10px;padding:0 4px;border-radius:4px;margin-right:4px;font-weight:600}
+  .tlab-post{background:#e8f1fb;color:#0b3d5c}
+  .tlab-page{background:#f1f5f9;color:#64748b}
   .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
   .b-proc{color:var(--amber);background:var(--amber-bg)}
   .b-replied{color:var(--orange);background:var(--orange-bg)}
@@ -297,9 +300,11 @@ TEMPLATE = r"""<!DOCTYPE html>
         <option value="其他">其他</option>
       </select>
       <select id="sort">
-        <option value="date_desc">发布时间 新→旧</option>
-        <option value="id_desc">编号 新→旧</option>
+        <option value="post_desc" selected>留言时间 新→旧</option>
+        <option value="page_desc">页面发布日期 新→旧</option>
+        <option value="found_desc">首次发现 新→旧</option>
         <option value="id_asc">编号 旧→新</option>
+        <option value="id_desc">编号 新→旧</option>
       </select>
       <button id="reset" type="button">重置</button>
     </div>
@@ -307,7 +312,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   </div>
   <div class="tablewrap">
     <table>
-      <thead><tr><th>编号</th><th>类别</th><th>标题</th><th>渠道</th><th>发布时间</th><th>状态</th><th>核验</th></tr></thead>
+      <thead><tr><th>编号</th><th>类别</th><th>标题</th><th>渠道</th><th>留言/发布</th><th>状态</th><th>核验</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
@@ -330,6 +335,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   <div class="wrap">
     <div id="gen"></div>
     <div style="margin-top:6px">数据来源：武汉市政府门户“来信公示”、委办局来信公示、武汉城市留言板、人民网领导留言板、黑猫投诉等公开页面。投诉人信息已按规范脱敏，不含身份证号、房号等敏感信息；内容仅反映公开页面记载，不构成对事实的最终认定。</div>
+    <div style="margin-top:6px">时间说明：<span class="tlab tlab-post">留言</span>实际留言/投诉时间 · <span class="tlab tlab-page">发布</span>页面发布日期（来源只给日期时使用）</div>
     <div style="margin-top:6px">来源标签：<span class="srcb src-off">官方</span>政府/官方平台 · <span class="srcb src-media">媒体</span>官媒报道 · <span class="srcb src-plat">平台</span>黑猫等投诉平台 · <span class="srcb src-soc">社媒</span>用户发布，未核验</div>
     <div style="margin-top:6px">维护：服务器 systemd 定时任务，每 6 小时自动归集；台账与逐期报告见 GitHub 仓库。</div>
     <div style="margin-top:6px">__CB_STATUS__</div>
@@ -379,6 +385,15 @@ const fmtDate = s => {
   const t = String(s).replace("T"," ").replace("+08:00","");
   return t.length >= 16 ? t.slice(0,16) : t.slice(0,10);
 };
+const hasPostTime = x => !!(x.post_time && String(x.post_time).trim());
+const pageTimeOf = x => String(x.published_at || x.page_date || "");
+const sortTimeOf = (x, mode) => mode === "page_desc" ? pageTimeOf(x)
+  : mode === "found_desc" ? String(x.first_seen || x.last_verified || "")
+  : String(x.post_time || pageTimeOf(x));
+function timeCell(x){
+  if(hasPostTime(x)) return `<span class="tlab tlab-post">留言</span>${esc(fmtDate(x.post_time))}`;
+  return `<span class="tlab tlab-page">发布</span>${esc(fmtDate(pageTimeOf(x)))}`;
+}
 
 const statusClass = s => {
   if(/已办结|已解决/.test(s)) return "b-done";
@@ -415,7 +430,8 @@ let sorted = DATA.slice();
 function sortBy(mode){
   const arr = DATA.slice();
   if(mode === "id_asc") arr.sort((a,b)=> String(a.id||"").localeCompare(String(b.id||"")));
-  else if(mode === "date_desc") arr.sort((a,b)=> String(b.published_at||"").localeCompare(String(a.published_at||"")));
+  else if(mode === "page_desc" || mode === "found_desc" || mode === "post_desc")
+    arr.sort((a,b)=> sortTimeOf(b,mode).localeCompare(sortTimeOf(a,mode)));
   else arr.sort((a,b)=> String(b.id||"").localeCompare(String(a.id||"")));
   return arr;
 }
@@ -431,7 +447,7 @@ function cardHtml(x){
         <span class="date">${esc(x.verify_level)} 级</span>
       </div>
       <h3>${esc(x.title)}</h3>
-      <div class="meta"><span>${esc(x.id)}</span><span>${esc(fmtDate(x.published_at))}</span><span>${esc(x.channel)}</span></div>
+      <div class="meta"><span>${esc(x.id)}</span><span>${timeCell(x)}</span><span>${esc(x.channel)}</span></div>
       <div class="sum">${esc(x.summary)}</div>
     </article>`;
 }
@@ -524,7 +540,7 @@ function render(){
       <td><span class="${catClass(x.category)}">${esc(x.category)}</span></td>
       <td class="title">${esc(x.title)}</td>
       <td class="src"><span class="srcb ${srcClass(x)}">${sourceType(x)}</span>${esc(x.channel)}</td>
-      <td class="date">${esc(fmtDate(x.published_at))}</td>
+      <td class="date">${timeCell(x)}</td>
       <td><span class="badge ${statusClass(x.status)}">${esc(x.status)}</span></td>
       <td class="date">${esc(x.verify_level)}</td>
     </tr>`;
@@ -552,10 +568,12 @@ function openDetail(i){
   const x=sorted[i]; if(!x) return;
   const link = x.channel_url || x.source_url || "";
   detail.innerHTML = `
-    <div class="meta">${esc(x.id)} · ${esc(x.category)} · ${esc(fmtDate(x.published_at))}</div>
+    <div class="meta">${esc(x.id)} · ${esc(x.category)} · ${hasPostTime(x)? "留言时间 "+esc(fmtDate(x.post_time)) : "页面发布日期 "+esc(fmtDate(pageTimeOf(x)))}</div>
     <h2>${esc(x.title)}</h2>
     <div class="meta">${esc(x.channel)}${x.ref_no? " · 编号 "+esc(x.ref_no):""}</div>
     <dl>
+      <dt>留言时间</dt><dd>${x.post_time? esc(fmtDate(x.post_time)) : "原文未显示"}</dd>
+      <dt>页面发布日期</dt><dd>${esc(fmtDate(pageTimeOf(x))) || "原文未载"}</dd>
       <dt>诉求摘要</dt><dd>${esc(x.summary)}</dd>
       <dt>投诉人</dt><dd>${esc(x.complainant || "未披露")}</dd>
       <dt>承办单位</dt><dd>${esc(x.handler || "原文未载")}</dd>
@@ -679,7 +697,7 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); });
   const el=document.getElementById(id);
   el.addEventListener(el.tagName==="INPUT"?"input":"change", render);
 });
-reset.addEventListener("click", ()=>{ document.getElementById("q").value=""; cat.value=""; document.getElementById("status").value=""; src.value=""; document.getElementById("srctype").value=""; document.getElementById("sort").value="date_desc"; document.getElementById("filters").classList.remove("open"); socialPlat=""; newOnly=false; socialNewOnly=false; document.getElementById("newOnly").classList.remove("on"); render(); renderSocial(); });
+reset.addEventListener("click", ()=>{ document.getElementById("q").value=""; cat.value=""; document.getElementById("status").value=""; src.value=""; document.getElementById("srctype").value=""; document.getElementById("sort").value="post_desc"; document.getElementById("filters").classList.remove("open"); socialPlat=""; newOnly=false; socialNewOnly=false; document.getElementById("newOnly").classList.remove("on"); render(); renderSocial(); });
 
 // 只看本轮新增：切换筛选状态并重绘
 document.getElementById("newOnly").addEventListener("click", ()=>{
