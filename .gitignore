@@ -9,3 +9,5 @@ logs/
 
 wb-bridge/
 部署/*.bak-workbuddy
+.work/
+
