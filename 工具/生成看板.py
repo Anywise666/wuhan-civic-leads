@@ -6,6 +6,7 @@ r"""生成单文件线索看板：数据\线索台账.jsonl -> 看板\index.html
 产物不依赖网络与外部资源，可直接双击打开、发微信/邮件，或由静态服务器托管。
 """
 import json
+import os
 import re
 import sys
 from datetime import datetime
@@ -17,29 +18,20 @@ OUT = BASE / "看板" / "index.html"
 
 # 看板展示上限：台账数据仍全量累积（历史档案，不删行），
 # 只限制嵌入 HTML 的条数，避免上万条时前端卡顿。
-# 保留「最近 DISPLAY_CAP 条」+「全部在办条目」的并集，确保老的在办线索不被截掉。
-DISPLAY_CAP = 500
+DISPLAY_CAP = int(os.environ.get("DISPLAY_CAP", "500"))
+SOCIAL_CAP = int(os.environ.get("SOCIAL_CAP", "200"))
 
-def is_open(x):
-    """在办判定，与前端 statusClass 保持一致：不含「已办结/已解决」即在办。"""
-    s = str(x.get("status") or "")
-    return not bool(re.search(r"已办结|已解决", s))
+def _ts(x):
+    return str(x.get("post_time") or x.get("published_at") or x.get("first_seen") or "")
 
 def cap_rows(rows):
     """返回 (展示用子集, 说明文本)。台账全量仍在 rows，不改动。"""
     total = len(rows)
     if total <= DISPLAY_CAP:
         return rows, f"台账共 {total} 条"
-    recent = rows[-DISPLAY_CAP:]
-    open_all = [x for x in rows if is_open(x)]
-    # 按 id 去重、保持原文件顺序（台账本身按时间追加）
-    by_id = {}
-    for x in recent:
-        by_id.setdefault(x.get("id"), x)
-    for x in open_all:
-        by_id.setdefault(x.get("id"), x)
-    capped = [x for x in rows if x.get("id") in by_id]
-    return capped, f"看板显示 {len(capped)} 条（最近 {DISPLAY_CAP} 条 + 全部在办）/ 台账共 {total} 条"
+    keep_ids = {x.get("id") for x in sorted(rows, key=_ts)[-DISPLAY_CAP:]}
+    capped = [x for x in rows if x.get("id") in keep_ids]
+    return capped, f"看板显示最近 {len(capped)} 条 / 台账共 {total} 条（完整台账见 数据/线索台账.jsonl）"
 
 TEMPLATE = r"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -374,6 +366,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <script>
 const DATA = __DATA__;
 const SOCIAL = __SOCIAL__;
+const TOTALS = __TOTALS__;
 const NEW_COUNT = __NEWCOUNT__;
 const NEW_BASIS = __NEWBASIS__;
 const SOC_NEW_COUNT = __SOCNEWCOUNT__;
@@ -501,15 +494,13 @@ function renderSocial(){
     </article>`).join("");
   }
   document.getElementById("navSoc").textContent = String(SOCIAL.length);
-  document.getElementById("tabSocialCount").textContent = String(SOCIAL.length);
+  document.getElementById("tabSocialCount").textContent = String(TOTALS.social);
 }
 
-function renderStats(list){  const total=list.length;
-  const civil=list.filter(x=>x.category==="民生").length;
-  const ent=list.filter(x=>x.category==="涉企").length;
-  const active=list.filter(x=>!/已办结|已解决/.test(x.status||"")).length;
-  const a=list.filter(x=>x.verify_level==="A").length;
-  const items=[["总数",total,"","",""],["民生",civil,"","",""],["涉企",ent,"","",""],["社媒",SOCIAL.length," stat-social","social","未核验"]];
+function renderStats(list){  const total=TOTALS.total;
+  const civil=TOTALS.civil;
+  const ent=TOTALS.ent;
+  const items=[["总数",total,"","",""],["民生",civil,"","",""],["涉企",ent,"","",""],["社媒",TOTALS.social," stat-social","social","未核验"]];
   stats.innerHTML = items.map(([k,v,cls,tab,tag])=>`<div class="stat${cls}"${tab?` data-tab="${tab}" role="button" tabindex="0" style="cursor:pointer"`:""}${tag?` title="${k}发现未核验，不计入正式线索总数"`:""}><b>${v}</b><span>${k}</span>${tag?`<span class="stat-tag">${tag}</span>`:""}</div>`).join("");
 }
 
@@ -615,10 +606,10 @@ function updateNav(){
 }
 
 function initNavCounts(){
-  navAll.textContent = DATA.length;
-  navCivil.textContent = DATA.filter(x=>x.category==="民生").length;
-  navEnt.textContent = DATA.filter(x=>x.category==="涉企").length;
-  document.getElementById("tabMainCount").textContent = String(DATA.length);
+  navAll.textContent = TOTALS.total;
+  navCivil.textContent = TOTALS.civil;
+  navEnt.textContent = TOTALS.ent;
+  document.getElementById("tabMainCount").textContent = String(TOTALS.total);
 }
 
 // 滚动到标签栏（吸顶栏本身），让 hero 完整滚出视野、条目紧贴标签栏下方；
@@ -722,7 +713,7 @@ document.addEventListener("click", e=>{
   if(!filtersEl.contains(e.target) && e.target.id !== "filterToggle") filtersEl.classList.remove("open");
 });
 
-document.getElementById("gen").textContent = "生成时间：" + __GEN__ + " · 共 " + DATA.length + " 条 · 覆盖窗口 __WINDOW__";
+document.getElementById("gen").textContent = "生成时间：" + __GEN__ + " · 覆盖窗口 __WINDOW__";
 document.getElementById("lastUpdate").textContent = NEW_BASIS.replace("最新采集批次","").trim();
 document.getElementById("newCountBtn").textContent = String(NEW_COUNT);
 document.getElementById("socNewCountBtn").textContent = String(SOC_NEW_COUNT);
@@ -875,6 +866,21 @@ def main() -> int:
             social_new_count += 1
     print(f"社媒本轮新增标记：最新批次 {latest_social.replace('T',' ')} {social_new_count} 条")
 
+    social_total = len(social_rows)
+    if social_total > SOCIAL_CAP:
+        social_rows = sorted(social_rows, key=lambda s: str(s.get("found_at") or ""), reverse=True)[:SOCIAL_CAP]
+        social_rows.sort(key=lambda s: str(s.get("found_at") or ""))
+        print(f"社媒展示上限：最近 {SOCIAL_CAP} 条 / 共 {social_total} 条")
+
+    totals = {
+        "total": len(rows),
+        "civil": sum(1 for x in rows if x.get("category") == "民生"),
+        "ent": sum(1 for x in rows if x.get("category") == "涉企"),
+        "social": social_total,
+        "shown": len(display_rows),
+        "social_shown": len(social_rows),
+    }
+
     data_js = json.dumps(display_rows, ensure_ascii=False).replace("</", "<\\/")
     gen = datetime.now().strftime("%Y-%m-%d %H:%M") + " · " + cap_note
     window = "2026-10-26 至 2026-11-25"
@@ -893,6 +899,7 @@ def main() -> int:
     html_text = (
         TEMPLATE.replace("__DATA__", data_js)
         .replace("__SOCIAL__", json.dumps(social_rows, ensure_ascii=False).replace("</", "<\\/"))
+        .replace("__TOTALS__", json.dumps(totals, ensure_ascii=False))
         .replace("__GEN__", json.dumps(gen, ensure_ascii=False))
         .replace("__WINDOW__", window)
         .replace("__NEWCOUNT__", str(len(new_ids)))
@@ -908,6 +915,12 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+
+
+
+
 
 
 

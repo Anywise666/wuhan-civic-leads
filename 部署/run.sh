@@ -73,6 +73,11 @@ if command -v python3 >/dev/null 2>&1 && [ -f 工具/校验数据.py ]; then
   [ "${VRC}" -ne 0 ] && echo "$(date '+%F %T') data validate failed rc=${VRC}" >> logs/error.log
 fi
 
+# 台账按月归档（非破坏性，仅写 数据/归档/，不随仓库同步）
+if command -v python3 >/dev/null 2>&1 && [ -f 工具/归档台账.py ]; then
+  python3 工具/归档台账.py >> "${LOG}" 2>&1 || echo "$(date '+%F %T') archive failed" >> logs/error.log
+fi
+
 # 同步到腾讯云 CloudBase（国内镜像），并记录状态供页脚展示
 TCB_CLI=/opt/cloudbase-cli/bin/tcb
 TCB_ENV="${TCB_ENV:-whtvzzzx-d7gcnr78x597bb5ef}"
@@ -132,5 +137,6 @@ done
 
 echo "$(date '+%F %T') done rc=${RC}" >> "${LOG}"
 exit ${RC}
+
 
 
