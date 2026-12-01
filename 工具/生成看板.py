@@ -81,6 +81,8 @@ TEMPLATE = r"""<!DOCTYPE html>
   .stat span{font-size:12.5px;opacity:.9;margin-top:3px;display:block}
   .stat.is-new{background:linear-gradient(135deg,rgba(244,63,94,.30),rgba(190,18,60,.14));border-color:rgba(255,205,214,.4)}
   .stat.is-new b{color:#fff}
+  .stat-social{background:linear-gradient(135deg,rgba(244,63,94,.30),rgba(190,18,60,.14));border-color:rgba(255,196,204,.45)}
+  .stat .sub{display:block;font-size:10px;line-height:1.25;opacity:.8;margin-top:2px;white-space:normal}
   /* 二级信息：本轮新增 / 社媒，紧凑提示条 */
   .brief-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
   .brief{flex:1 1 220px;display:flex;align-items:center;gap:9px;padding:8px 13px;border-radius:10px;font-size:13px;line-height:1.4;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(6px)}
@@ -503,8 +505,8 @@ function renderStats(list){  const total=list.length;
   const ent=list.filter(x=>x.category==="涉企").length;
   const active=list.filter(x=>!/已办结|已解决/.test(x.status||"")).length;
   const a=list.filter(x=>x.verify_level==="A").length;
-  const items=[["总数",total,"",""],["民生",civil,"",""],["涉企",ent,"",""],["社媒",SOCIAL.length,"","social"]];
-  stats.innerHTML = items.map(([k,v,cls,tab])=>`<div class="stat${cls}"${tab?` data-tab="${tab}" role="button" tabindex="0" style="cursor:pointer"`:""}><b>${v}</b><span>${k}</span></div>`).join("");
+  const items=[["总数",total,"","",""],["民生",civil,"","",""],["涉企",ent,"","",""],["社媒",SOCIAL.length," stat-social","social","未核验 · 不计入总数"]];
+  stats.innerHTML = items.map(([k,v,cls,tab,sub])=>`<div class="stat${cls}"${tab?` data-tab="${tab}" role="button" tabindex="0" style="cursor:pointer"`:""}><b>${v}</b><span>${k}</span>${sub?`<span class="sub">${sub}</span>`:""}</div>`).join("");
 }
 
 function render(){
