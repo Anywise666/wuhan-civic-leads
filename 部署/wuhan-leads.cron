@@ -1,6 +1,7 @@
 ﻿# /etc/cron.d/wuhan-leads
-# 每 12 小时一期（08:00 / 20:00），与 systemd timer 等价，二选一
+# 每 6 小时一期（00:00 / 06:00 / 12:00 / 18:00），与 systemd timer 等价，二选一
 SHELL=/bin/bash
 PATH=/opt/node24/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-0 8,20 * * * root /opt/wuhan-leads/部署/run.sh >> /opt/wuhan-leads/logs/cron.log 2>&1
+0 0,6,12,18 * * * root /opt/wuhan-leads/部署/run.sh >> /opt/wuhan-leads/logs/cron.log 2>&1
+
 

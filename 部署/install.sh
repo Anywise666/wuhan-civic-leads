@@ -73,10 +73,10 @@ StandardError=append:/opt/wuhan-leads/logs/error.log
 EOF
 cat > /etc/systemd/system/wuhan-leads.timer <<'EOF'
 [Unit]
-Description=Run Wuhan Leads collector every 12 hours
+Description=Run Wuhan Leads collector every 6 hours
 
 [Timer]
-OnCalendar=*-*-* 08,20:00
+OnCalendar=*-*-* 00,06,12,18:00
 Persistent=true
 RandomizedDelaySec=300
 
@@ -90,4 +90,5 @@ echo "剩余两步（手工）："
 echo "  1) 填 API Key：echo 'DEEPSEEK_API_KEY=sk-xxx' > /etc/wuhan-leads.env && chmod 600 /etc/wuhan-leads.env"
 echo "  2) 验证一期：systemctl start wuhan-leads.service，看 /opt/wuhan-leads/logs/"
 echo "  3) 启用定时：systemctl enable --now wuhan-leads.timer"
+
 
