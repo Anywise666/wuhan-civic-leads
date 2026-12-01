@@ -1,0 +1,84 @@
+{
+  "ledger": 194,
+  "social": 124,
+  "reports": 26,
+  "errors": [],
+  "warnings": [
+    {
+      "code": "domain",
+      "msg": "WH-20261126-006 来源域名不在白名单：www.hj.cn"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261128-018 来源域名不在白名单：www.toutiao.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261128-019 来源域名不在白名单：k.sina.cn"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261128-035 来源域名不在白名单：static.cdsb.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261129-002 来源域名不在白名单：m.sohu.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261129-003 来源域名不在白名单：www.ctdsb.net"
+    },
+    {
+      "code": "report-template",
+      "msg": "2026-11-25_1450.md 缺少合规声明章节"
+    },
+    {
+      "code": "report-template",
+      "msg": "2026-11-25_1510.md 缺少合规声明章节"
+    },
+    {
+      "code": "report-template",
+      "msg": "2026-11-25_1545.md 缺少合规声明章节"
+    },
+    {
+      "code": "report-template",
+      "msg": "2026-11-25_1600.md 缺少合规声明章节"
+    },
+    {
+      "code": "report-template",
+      "msg": "2026-11-25_1800.md 缺少合规声明章节"
+    },
+    {
+      "code": "report-template",
+      "msg": "2026-11-25_2000.md 缺少合规声明章节"
+    },
+    {
+      "code": "report-template",
+      "msg": "2026-11-25_2052.md 缺少合规声明章节"
+    },
+    {
+      "code": "report-template",
+      "msg": "2026-11-25_2059.md 缺少合规声明章节"
+    },
+    {
+      "code": "report-template",
+      "msg": "2026-11-26_0017.md 缺少合规声明章节"
+    },
+    {
+      "code": "report-template",
+      "msg": "2026-11-26_0901.md 缺少合规声明章节"
+    },
+    {
+      "code": "report-template",
+      "msg": "2026-11-27_2006.md 缺少合规声明章节"
+    },
+    {
+      "code": "report-template",
+      "msg": "2026-11-28_0804.md 缺少合规声明章节"
+    },
+    {
+      "code": "report-template",
+      "msg": "2026-11-28_1630.md 缺少合规声明章节"
+    }
+  ]
+}
