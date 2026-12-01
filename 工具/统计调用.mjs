@@ -47,7 +47,7 @@ function countSession(file) {
   const text = decode(file);
   if (!text) return null;
   const counts = {};
-  let start = null, end = null, turns = 0, queries = 0;
+  let start = null, end = null, turns = 0, queries = 0, msgIn = 0, msgOut = 0;
   const xhs = new Set();
   for (const line of text.split('\n')) {
     if (!line) continue;
@@ -71,11 +71,19 @@ function countSession(file) {
       for (const m of line.matchAll(/xiaohongshu\.com\/(?:explore|discovery\/item)\/[A-Za-z0-9]+/g)) {
         xhs.add(m[0]);
       }
+      // 搜小红书.py 会打印 `# 调用 N 次 Messages 搜索 [{"q":...,"in":5737,"out":371}]`
+      // 会话日志里引号是转义的（\"in\":），所以正则要兼容反斜杠
+      if (line.includes('Messages 搜索')) {
+        for (const m of line.matchAll(/\\?"in\\?":\s*(\d+)[,}]\s*\\?"out\\?":\s*(\d+)/g)) {
+          msgIn += Number(m[1]);
+          msgOut += Number(m[2]);
+        }
+      }
     }
   }
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   const ws = counts.web_search || 0;
-  return { start, end, turns, total, web_search: ws, search_queries: queries, xhs_links: xhs.size, web_fetch: counts.web_fetch || 0, read: counts.read || 0, bash: counts.bash || 0, counts };
+  return { start, end, turns, total, web_search: ws, search_queries: queries, xhs_links: xhs.size, msg_in: msgIn, msg_out: msgOut, web_fetch: counts.web_fetch || 0, read: counts.read || 0, bash: counts.bash || 0, counts };
 }
 
 const args = process.argv.slice(2);
@@ -91,6 +99,12 @@ if (!target) { console.log('统计调用: 未找到会话'); process.exit(0); }
 const c = countSession(target.file);
 if (!c) { console.log('统计调用: 会话无法解压（Node 不支持 zstd？）'); process.exit(0); }
 
+const MSG_IN_UNIT = 2.0 / 1e6;   // 元/token（deepseek-flash 高峰输入价，空闲减半）
+const MSG_OUT_UNIT = 8.0 / 1e6;  // 元/token（高峰输出价，空闲减半）
+
+const searchCost = Number((c.search_queries * SEARCH_UNIT).toFixed(3));
+const xhsCost = Number((c.msg_in * MSG_IN_UNIT + c.msg_out * MSG_OUT_UNIT).toFixed(3));
+
 const row = {
   at: new Date().toISOString(),
   session: target.id,
@@ -100,14 +114,19 @@ const row = {
   web_search: c.web_search,
   search_queries: c.search_queries,
   xhs_links: c.xhs_links,
+  xhs_msg_tokens_in: c.msg_in,
+  xhs_msg_tokens_out: c.msg_out,
   web_fetch: c.web_fetch,
   read: c.read,
   bash: c.bash,
   other: c.total - c.web_search - c.web_fetch - c.read - c.bash,
-  search_cost_cny: Number((c.search_queries * SEARCH_UNIT).toFixed(3)),
+  search_cost_cny: searchCost,
+  xhs_cost_cny: xhsCost,
+  total_cost_cny: Number((searchCost + xhsCost).toFixed(3)),
 };
 
-console.log(`统计调用: ${row.session} 总调用 ${row.total}（搜索 ${row.web_search} 次=查询 ${row.search_queries} 条 / 小红书链接 ${row.xhs_links} / 抓取 ${row.web_fetch}），搜索成本约 ${row.search_cost_cny} 元`);
+console.log(`统计调用: ${row.session} 总调用 ${row.total}（搜索 ${row.web_search} 次=查询 ${row.search_queries} 条 / 小红书口径 ${row.xhs_links} 链接 / 抓取 ${row.web_fetch}）`);
+console.log(`成本: Search API ¥${row.search_cost_cny} + 小红书 Messages ¥${row.xhs_cost_cny}（${row.xhs_msg_tokens_in}+${row.xhs_msg_tokens_out} tok）= 合计 ¥${row.total_cost_cny}/期（高峰价上限，空闲时段约减半）`);
 
 // 断供告警：小红书链接连续两期为 0，写 error.log（不阻塞归集）
 try {
