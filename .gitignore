@@ -12,4 +12,5 @@ wb-bridge/
 .work/
 数据/*.bak-backfill
 数据/*.bak-*
+数据/归档/
 
