@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 r"""生成单文件线索看板：数据\线索台账.jsonl -> 看板\index.html
 
 用法：
@@ -65,7 +65,8 @@ TEMPLATE = r"""<!DOCTYPE html>
     --gray:#475569; --gray-bg:#e2e8f0;
     --green:#15803d; --green-bg:#dcfce7;
   }
-  *{box-sizing:border-box}
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{max-width:100%;overflow-x:hidden}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
   body.modal-open{overflow:hidden}
   .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
@@ -905,4 +906,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
 
