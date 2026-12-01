@@ -83,6 +83,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   .stat.is-new{background:linear-gradient(135deg,rgba(244,63,94,.30),rgba(190,18,60,.14));border-color:rgba(255,205,214,.4)}
   .stat.is-new b{color:#fff}
   .stat-social{background:linear-gradient(135deg,rgba(244,63,94,.30),rgba(190,18,60,.14));border-color:rgba(255,196,204,.45)}
+  .stats-note{font-size:11px;color:rgba(255,255,255,.72);margin-top:8px;line-height:1.5}
   .stat-tag{position:absolute;right:8px;bottom:8px;font-size:9px;line-height:1.4;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.16);color:#ffe1e7;white-space:nowrap}
   /* 二级信息：本轮新增 / 社媒，紧凑提示条 */
   .brief-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
@@ -274,6 +275,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <h1>武汉诉求线索看板</h1>
     <p class="sub">公开线索归集 · 可溯源 · 已脱敏 · 剔除已办结事项</p>
     <div class="stats" id="stats"></div>
+    <div class="stats-note">社媒发现为未核验内容，单独统计，不计入正式线索总数</div>
     <div class="brief-bar">
       <div class="brief brief-new" id="newRow"><span class="bi">🆕</span><span class="txt bt" id="newNote"></span></div>
     </div>
@@ -507,7 +509,7 @@ function renderStats(list){  const total=list.length;
   const ent=list.filter(x=>x.category==="涉企").length;
   const active=list.filter(x=>!/已办结|已解决/.test(x.status||"")).length;
   const a=list.filter(x=>x.verify_level==="A").length;
-  const items=[["总数",total,"","",""],["民生",civil,"","",""],["涉企",ent,"","",""],["社媒",SOCIAL.length," stat-social","social","未核验 · 不计入总数"]];
+  const items=[["总数",total,"","",""],["民生",civil,"","",""],["涉企",ent,"","",""],["社媒",SOCIAL.length," stat-social","social","未核验"]];
   stats.innerHTML = items.map(([k,v,cls,tab,tag])=>`<div class="stat${cls}"${tab?` data-tab="${tab}" role="button" tabindex="0" style="cursor:pointer"`:""}${tag?` title="${k}发现未核验，不计入正式线索总数"`:""}><b>${v}</b><span>${k}</span>${tag?`<span class="stat-tag">${tag}</span>`:""}</div>`).join("");
 }
 
@@ -906,6 +908,8 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
 
 
 
