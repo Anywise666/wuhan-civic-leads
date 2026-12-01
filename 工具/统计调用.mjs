@@ -48,6 +48,7 @@ function countSession(file) {
   if (!text) return null;
   const counts = {};
   let start = null, end = null, turns = 0, queries = 0;
+  const xhs = new Set();
   for (const line of text.split('\n')) {
     if (!line) continue;
     let o;
@@ -66,10 +67,15 @@ function countSession(file) {
         } catch { queries += 1; }
       }
     }
+    if (o.type === 'tool/result') {
+      for (const m of line.matchAll(/xiaohongshu\.com\/(?:explore|discovery\/item)\/[A-Za-z0-9]+/g)) {
+        xhs.add(m[0]);
+      }
+    }
   }
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   const ws = counts.web_search || 0;
-  return { start, end, turns, total, web_search: ws, search_queries: queries, web_fetch: counts.web_fetch || 0, read: counts.read || 0, bash: counts.bash || 0, counts };
+  return { start, end, turns, total, web_search: ws, search_queries: queries, xhs_links: xhs.size, web_fetch: counts.web_fetch || 0, read: counts.read || 0, bash: counts.bash || 0, counts };
 }
 
 const args = process.argv.slice(2);
@@ -93,6 +99,7 @@ const row = {
   total: c.total,
   web_search: c.web_search,
   search_queries: c.search_queries,
+  xhs_links: c.xhs_links,
   web_fetch: c.web_fetch,
   read: c.read,
   bash: c.bash,
@@ -100,7 +107,22 @@ const row = {
   search_cost_cny: Number((c.search_queries * SEARCH_UNIT).toFixed(3)),
 };
 
-console.log(`统计调用: ${row.session} 总调用 ${row.total}（搜索 ${row.web_search} 次=查询 ${row.search_queries} 条 / 抓取 ${row.web_fetch} / 读 ${row.read} / bash ${row.bash}），搜索成本约 ${row.search_cost_cny} 元`);
+console.log(`统计调用: ${row.session} 总调用 ${row.total}（搜索 ${row.web_search} 次=查询 ${row.search_queries} 条 / 小红书链接 ${row.xhs_links} / 抓取 ${row.web_fetch}），搜索成本约 ${row.search_cost_cny} 元`);
+
+// 断供告警：小红书链接连续两期为 0，写 error.log（不阻塞归集）
+try {
+  const prev = fs.existsSync(OUT)
+    ? fs.readFileSync(OUT, 'utf8').trim().split('\n').filter(Boolean).pop()
+    : null;
+  if (prev) {
+    const p = JSON.parse(prev);
+    if ((p.xhs_links || 0) === 0 && row.xhs_links === 0) {
+      const line = `${new Date().toISOString()} xhs dry: 连续两期小红书链接为 0（${p.session} / ${row.session}）\n`;
+      fs.appendFileSync(path.join(BASE, 'logs', 'error.log'), line, 'utf8');
+      console.log('告警: 小红书连续两期为 0，已记 logs/error.log');
+    }
+  }
+} catch { /* 统计失败不影响归集 */ }
 if (!DRY) {
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.appendFileSync(OUT, JSON.stringify(row) + '\n', 'utf8');
