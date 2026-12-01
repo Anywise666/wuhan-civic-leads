@@ -1,6 +1,6 @@
 ﻿# 武汉民生与涉企诉求线索归集
 
-公开网络线索归集：每 12 小时扫描武汉市官方诉求平台与公开投诉渠道，按规则筛选后条目化输出，可溯源、不编造。
+公开网络线索归集：每 6 小时扫描武汉市官方诉求平台与公开投诉渠道，按规则筛选后条目化输出，可溯源、不编造。
 
 - **在线看板**：https://anywise666.github.io/wuhan-civic-leads/
 - **数据**：公开页面采集，投诉人已脱敏；已剔除官方/官媒公开且明确办结的事项
@@ -62,7 +62,7 @@ python 工具/更新线上.py     # 推送看板、规则、数据与报告到�
 | **国内主站（腾讯云 CloudBase）** | https://whtvzzzx-d7gcnr78x597bb5ef-1435914998.tcloudbaseapp.com/ |
 | GitHub Pages（备用/海外） | https://anywise666.github.io/wuhan-civic-leads/ |
 
-- 服务器每 12 小时归集后：GitHub 用 deploy key 推送，CloudBase 用 `tcb hosting deploy` 同步，两边内容一致；
+- 服务器每 6 小时归集后：GitHub 用 deploy key 推送，CloudBase 用 `tcb hosting deploy` 同步，两边内容一致；
 - CloudBase 环境 `whtvzzzx-d7gcnr78x597bb5ef`（体验版，至 2027-05-27），静态托管免费额度内；
 - 免费版默认域名可能有安全提示中间页；长期正式使用建议绑已备案域名；
 - **jsDelivr 不能当镜像**：对 HTML 返回 `text/plain`，只显示源码（2026-11-27 实测）。
@@ -71,3 +71,4 @@ python 工具/更新线上.py     # 推送看板、规则、数据与报告到�
 - `.work/` 是抓取中间缓存（原始 HTML/JSON），已在 `.gitignore` 中忽略，**不再跟踪**；
 - 历史遗留：2026-11-28 08:10 的自动归集因 `git add -A` 把 `.work/` 误提交，2026-11-30 已取消跟踪并重写历史清理；
 - 脚本如需落临时文件，请统一放 `.work/`，不要提交。
+
