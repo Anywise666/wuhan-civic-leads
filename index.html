@@ -464,7 +464,7 @@ function renderStats(list){  const total=list.length;
   const ent=list.filter(x=>x.category==="涉企").length;
   const active=list.filter(x=>!/已办结|已解决/.test(x.status||"")).length;
   const a=list.filter(x=>x.verify_level==="A").length;
-  const items=[["总数",total,"","",""],["民生",civil,"","",""],["涉企",ent,"","",""],["社媒",SOCIAL.length," stat-social","social","不计入总数"]];
+  const items=[["总数",total,"","",""],["民生",civil,"","",""],["涉企",ent,"","",""],["社媒",SOCIAL.length," stat-social","social","未核验 · 不计入总数"]];
   stats.innerHTML = items.map(([k,v,cls,tab,tag])=>`<div class="stat${cls}"${tab?` data-tab="${tab}" role="button" tabindex="0" style="cursor:pointer"`:""}${tag?` title="${k}发现未核验，不计入正式线索总数"`:""}><b>${v}</b><span>${k}</span>${tag?`<span class="stat-tag">${tag}</span>`:""}</div>`).join("");
 }
 
@@ -677,7 +677,7 @@ document.addEventListener("click", e=>{
   if(!filtersEl.contains(e.target) && e.target.id !== "filterToggle") filtersEl.classList.remove("open");
 });
 
-document.getElementById("gen").textContent = "生成时间：" + "2026-12-01 10:13 · 台账共 194 条" + " · 共 " + DATA.length + " 条 · 覆盖窗口 2026-10-26 至 2026-11-25";
+document.getElementById("gen").textContent = "生成时间：" + "2026-12-01 10:22 · 台账共 194 条" + " · 共 " + DATA.length + " 条 · 覆盖窗口 2026-10-26 至 2026-11-25";
 document.getElementById("lastUpdate").textContent = NEW_BASIS.replace("最新采集批次","").trim();
 document.getElementById("newCountBtn").textContent = String(NEW_COUNT);
 document.getElementById("socNewCountBtn").textContent = String(SOC_NEW_COUNT);
