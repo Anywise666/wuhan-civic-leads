@@ -82,11 +82,15 @@ def report_date(name: str):
 
 
 def keep_report_names() -> set:
-    """按文件名时间倒序，保留最近 REPORT_KEEP 期（排除 进度.md）。"""
-    if not REPORT_DIR.is_dir():
-        return set()
-    names = sorted((p.name for p in REPORT_DIR.glob("*.md") if p.name != "进度.md"), reverse=True)
-    return set(names[:REPORT_KEEP])
+    """取工作区与仓库报告名的并集，按时间倒序保留最近 REPORT_KEEP 期（排除 进度.md）。
+
+    用并集而不是只看工作区：本地报告不全时不会误删仓库里更新的报告。
+    """
+    names = set()
+    for d in (REPORT_DIR, REPO / "报告"):
+        if d.is_dir():
+            names |= {p.name for p in d.glob("*.md") if p.name != "进度.md"}
+    return set(sorted(names, reverse=True)[:REPORT_KEEP])
 
 
 def differs(src: Path, dst: Path) -> bool:
