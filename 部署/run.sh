@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+﻿#!/usr/bin/env bash
 # 每期执行：headless 归集 -> 刷新看板 -> 同步 CloudBase -> 推送 GitHub
 set -u
 
@@ -57,13 +57,20 @@ RC=$?
 
 # 报告只保留最近 100 期
 if [ -d 报告 ]; then
-  ls -1 报告/*.md 2>/dev/null | sort | head -n -100 | while read -r old; do rm -f "$old"; done
+  ls -1 报告/*.md 2>/dev/null | grep -v '/进度\.md$' | sort | head -n -100 | while read -r old; do rm -f "$old"; done
 fi
 
 # 首轮生成看板（供 CloudBase 部署与 GitHub 推送）
 if command -v python3 >/dev/null 2>&1; then
   python3 工具/生成看板.py >> "${LOG}" 2>&1 || true
   [ -f 看板/index.html ] && cp 看板/index.html index.html
+fi
+
+# 自动校验（不阻塞归集，结果写入 数据/校验结果.json 并记日志）
+if command -v python3 >/dev/null 2>&1 && [ -f 工具/校验数据.py ]; then
+  python3 工具/校验数据.py --quiet --json 数据/校验结果.json >> "${LOG}" 2>&1
+  VRC=$?
+  [ "${VRC}" -ne 0 ] && echo "$(date '+%F %T') data validate failed rc=${VRC}" >> logs/error.log
 fi
 
 # 同步到腾讯云 CloudBase（国内镜像），并记录状态供页脚展示
@@ -125,3 +132,5 @@ done
 
 echo "$(date '+%F %T') done rc=${RC}" >> "${LOG}"
 exit ${RC}
+
+

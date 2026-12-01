@@ -32,9 +32,12 @@ REMOTE = "git@github.com:Anywise666/wuhan-civic-leads.git"
 
 INDEX_SRC = BASE / "看板" / "index.html"
 INDEX_DST = REPO / "index.html"
+REPORT_DIR = BASE / "报告"
 
-# 报告默认全量同步；长期运行后可改成 30，只留最近 30 天并删除仓库中更早的副本
-REPORT_SYNC_DAYS = 0
+# 报告保留：服务器 run.sh 与本地推送统一只保留最近 100 期（不含 进度.md）
+REPORT_KEEP = int(os.environ.get("REPORT_KEEP", "100"))
+VALIDATOR = BASE / "工具" / "校验数据.py"
+SKIP_VALIDATE = os.environ.get("SKIP_VALIDATE") == "1"
 
 # (工作目录子目录, 文件通配)
 SYNC_DIRS = [
@@ -78,13 +81,12 @@ def report_date(name: str):
         return None
 
 
-def in_window(name: str) -> bool:
-    if REPORT_SYNC_DAYS <= 0:
-        return True
-    d = report_date(name)
-    if d is None:
-        return True
-    return d >= date.today() - timedelta(days=REPORT_SYNC_DAYS)
+def keep_report_names() -> set:
+    """按文件名时间倒序，保留最近 REPORT_KEEP 期（排除 进度.md）。"""
+    if not REPORT_DIR.is_dir():
+        return set()
+    names = sorted((p.name for p in REPORT_DIR.glob("*.md") if p.name != "进度.md"), reverse=True)
+    return set(names[:REPORT_KEEP])
 
 
 def differs(src: Path, dst: Path) -> bool:
@@ -99,6 +101,7 @@ def differs(src: Path, dst: Path) -> bool:
 def sync_dirs() -> tuple:
     """把工作目录的规则/数据/报告/工具复制进克隆，返回 (更新, 跳过)。"""
     updated, skipped = 0, 0
+    keep_reports = keep_report_names()
     for sub, pattern in SYNC_DIRS:
         src_dir = BASE / sub
         dst_dir = REPO / sub
@@ -108,7 +111,7 @@ def sync_dirs() -> tuple:
         for src in sorted(src_dir.iterdir()):
             if not src.is_file() or not fnmatch.fnmatch(src.name, pattern) or should_skip(src.name):
                 continue
-            if sub == "报告" and not in_window(src.name):
+            if sub == "报告" and src.name != "进度.md" and src.name not in keep_reports:
                 skipped += 1
                 continue
             dst = dst_dir / src.name
@@ -124,15 +127,14 @@ def sync_dirs() -> tuple:
 
 
 def prune_old_reports() -> int:
-    """REPORT_SYNC_DAYS>0 时删除仓库中超出窗口的报告副本（历史仍在 git 里）。"""
-    if REPORT_SYNC_DAYS <= 0:
-        return 0
+    """删除仓库中超出最近 REPORT_KEEP 期的报告副本（历史仍在 git 里）。"""
     dst_dir = REPO / "报告"
     if not dst_dir.is_dir():
         return 0
+    keep_reports = keep_report_names()
     removed = 0
-    for dst in dst_dir.glob("*.md"):
-        if in_window(dst.name):
+    for dst in sorted(dst_dir.glob("*.md")):
+        if dst.name == "进度.md" or dst.name in keep_reports:
             continue
         if DRY_RUN:
             print(f"[DRY] 将删除 报告\\{dst.name}")
@@ -168,7 +170,16 @@ def main() -> int:
 
     updated, skipped = sync_dirs()
     pruned = prune_old_reports()
-    print(f"文件更新 {updated} 个，窗口外跳过 {skipped} 个，清理旧报告 {pruned} 个")
+    print(f"文件更新 {updated} 个，超出保留期跳过 {skipped} 个，清理旧报告 {pruned} 个")
+
+    if not SKIP_VALIDATE and VALIDATOR.exists():
+        print("校验数据…")
+        vrc = subprocess.run(
+            [sys.executable, str(VALIDATOR), "--json", str(BASE / "数据" / "校验结果.json")]
+        ).returncode
+        if vrc != 0:
+            print("VALIDATE_FAIL：自动校验未通过，已中止推送（可设 SKIP_VALIDATE=1 跳过）")
+            return 5
 
     if DRY_RUN:
         print("DRY_RUN：未提交、未推送")
