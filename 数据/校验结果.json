@@ -1,7 +1,7 @@
 {
-  "ledger": 194,
-  "social": 124,
-  "reports": 26,
+  "ledger": 197,
+  "social": 131,
+  "reports": 27,
   "errors": [],
   "warnings": [
     {
@@ -27,6 +27,10 @@
     {
       "code": "domain",
       "msg": "WH-20261129-003 来源域名不在白名单：www.ctdsb.net"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261201-015 来源域名不在白名单：www.163.com"
     },
     {
       "code": "report-template",

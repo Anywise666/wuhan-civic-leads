@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env bash
+#!/usr/bin/env bash
 # 每期执行：headless 归集 -> 刷新看板 -> 同步 CloudBase -> 推送 GitHub
 set -u
 
@@ -54,6 +54,11 @@ echo "$(date '+%F %T') start" >> "${LOG}"
 dsh --profile headless --permission-mode workspace-write --approval-policy never \
     < "${APP}/部署/任务.txt" >> "${LOG}" 2>&1
 RC=$?
+
+# 统计本期工具调用与搜索查询数（只读会话日志；失败不影响主流程）
+if command -v node >/dev/null 2>&1 && [ -f 工具/统计调用.mjs ]; then
+  node 工具/统计调用.mjs >> "${LOG}" 2>&1 || echo "$(date '+%F %T') call stats failed" >> logs/error.log
+fi
 
 # 报告只保留最近 100 期
 if [ -d 报告 ]; then
