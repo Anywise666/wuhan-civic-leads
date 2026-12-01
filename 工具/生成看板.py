@@ -76,13 +76,13 @@ TEMPLATE = r"""<!DOCTYPE html>
   .installBtn{display:none}
   /* 一级信息：核心数据，放最前、数字放大突出 */
   .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-  .stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);border-radius:12px;padding:14px 16px}
+  .stat{position:relative;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);border-radius:12px;padding:14px 16px}
   .stat b{display:block;font-size:36px;font-weight:750;line-height:1.1;color:#fff;letter-spacing:.01em;font-variant-numeric:tabular-nums}
   .stat span{font-size:12.5px;opacity:.9;margin-top:3px;display:block}
   .stat.is-new{background:linear-gradient(135deg,rgba(244,63,94,.30),rgba(190,18,60,.14));border-color:rgba(255,205,214,.4)}
   .stat.is-new b{color:#fff}
   .stat-social{background:linear-gradient(135deg,rgba(244,63,94,.30),rgba(190,18,60,.14));border-color:rgba(255,196,204,.45)}
-  .stat .sub{display:block;font-size:10px;line-height:1.25;opacity:.8;margin-top:2px;white-space:normal}
+  .stat-tag{position:absolute;right:8px;bottom:8px;font-size:9px;line-height:1.4;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.16);color:#ffe1e7;white-space:nowrap}
   /* 二级信息：本轮新增 / 社媒，紧凑提示条 */
   .brief-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
   .brief{flex:1 1 220px;display:flex;align-items:center;gap:9px;padding:8px 13px;border-radius:10px;font-size:13px;line-height:1.4;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(6px)}
@@ -220,10 +220,11 @@ TEMPLATE = r"""<!DOCTYPE html>
     .hero{padding:22px 0 16px}
     h1{font-size:22px}
     .sub{font-size:12.5px;margin-bottom:14px}
-    .stats{grid-template-columns:repeat(4,1fr);gap:8px}
+    .stats{grid-template-columns:repeat(2,1fr);gap:10px}
     .social-cards{grid-template-columns:1fr}
     .installBtn{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto 0;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.38);color:#fff;border-radius:999px;padding:7px 18px;font-size:12.5px}
-    .stat{padding:10px 6px;border-radius:10px}
+    .stat{padding:12px 10px;border-radius:10px}
+    .stat-tag{right:6px;bottom:6px;font-size:8.5px;padding:1px 4px}
     .stat b{font-size:26px}
     .stat span{font-size:10.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .brief{flex:1 1 100%}
@@ -505,8 +506,8 @@ function renderStats(list){  const total=list.length;
   const ent=list.filter(x=>x.category==="涉企").length;
   const active=list.filter(x=>!/已办结|已解决/.test(x.status||"")).length;
   const a=list.filter(x=>x.verify_level==="A").length;
-  const items=[["总数",total,"","",""],["民生",civil,"","",""],["涉企",ent,"","",""],["社媒",SOCIAL.length," stat-social","social","未核验 · 不计入总数"]];
-  stats.innerHTML = items.map(([k,v,cls,tab,sub])=>`<div class="stat${cls}"${tab?` data-tab="${tab}" role="button" tabindex="0" style="cursor:pointer"`:""}><b>${v}</b><span>${k}</span>${sub?`<span class="sub">${sub}</span>`:""}</div>`).join("");
+  const items=[["总数",total,"","",""],["民生",civil,"","",""],["涉企",ent,"","",""],["社媒",SOCIAL.length," stat-social","social","不计入总数"]];
+  stats.innerHTML = items.map(([k,v,cls,tab,tag])=>`<div class="stat${cls}"${tab?` data-tab="${tab}" role="button" tabindex="0" style="cursor:pointer"`:""}${tag?` title="${k}发现未核验，不计入正式线索总数"`:""}><b>${v}</b><span>${k}</span>${tag?`<span class="stat-tag">${tag}</span>`:""}</div>`).join("");
 }
 
 function render(){
