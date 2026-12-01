@@ -272,7 +272,6 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="stats" id="stats"></div>
     <div class="brief-bar">
       <div class="brief brief-new" id="newRow"><span class="bi">🆕</span><span class="txt bt" id="newNote"></span></div>
-      <div class="brief" id="socialRow"><span class="bi">◈</span><span class="txt bt" id="socialNote"></span></div>
     </div>
     <p class="update-note" role="status" aria-live="polite"><span class="dot"></span>数据<b>每 6 小时</b>自动更新<span class="sep">·</span>更新时刻 <b>00:00 / 06:00 / 12:00 / 18:00</b><span class="sep">·</span>最近更新 <b id="lastUpdate">—</b></p>
     <button id="installBtn" class="installBtn" type="button">安装到桌面</button>
@@ -470,7 +469,6 @@ function initSelects(){
 
 function renderSocial(){
   const el = document.getElementById("socialCards");
-  const note = document.getElementById("socialNote");
   const plats = ["", "小红书", "微博", "抖音"];
   const counts = { "": SOCIAL.length };
   plats.slice(1).forEach(p=>{ counts[p] = SOCIAL.filter(s=>s.platform===p).length; });
@@ -496,7 +494,6 @@ function renderSocial(){
       <div class="meta">关键词：${esc(s.keyword||"")} · <a href="${esc(s.url)}" target="_blank" rel="noopener">查看原帖</a> · <button class="copybtn" type="button" data-url="${esc(s.url)}">复制链接</button> · 未核验</div>
     </article>`).join("");
   }
-  note.innerHTML = `<span>另有<b>社媒发现 ${SOCIAL.length} 条</b></span><span class="l2">未核验、请自行甄别 · 点「社媒发现」标签查看</span>`;
   document.getElementById("navSoc").textContent = String(SOCIAL.length);
   document.getElementById("tabSocialCount").textContent = String(SOCIAL.length);
 }
@@ -506,8 +503,8 @@ function renderStats(list){  const total=list.length;
   const ent=list.filter(x=>x.category==="涉企").length;
   const active=list.filter(x=>!/已办结|已解决/.test(x.status||"")).length;
   const a=list.filter(x=>x.verify_level==="A").length;
-  const items=[["总数",total,""],["民生",civil,""],["涉企",ent,""],["待办",active," is-new"]];
-  stats.innerHTML = items.map(([k,v,cls])=>`<div class="stat${cls}"><b>${v}</b><span>${k}</span></div>`).join("");
+  const items=[["总数",total,"",""],["民生",civil,"",""],["涉企",ent,"",""],["社媒",SOCIAL.length,"","social"]];
+  stats.innerHTML = items.map(([k,v,cls,tab])=>`<div class="stat${cls}"${tab?` data-tab="${tab}" role="button" tabindex="0" style="cursor:pointer"`:""}><b>${v}</b><span>${k}</span></div>`).join("");
 }
 
 function render(){
@@ -639,6 +636,11 @@ function switchTab(name, opts){
   });
   if(!opts || opts.scroll !== false){ scrollToEntries(name); }
 }
+
+document.getElementById("stats").addEventListener("click", e=>{
+  const s = e.target.closest("[data-tab]"); if(!s) return;
+  switchTab(s.dataset.tab);
+});
 
 document.getElementById("tabs").addEventListener("click", e=>{
   const b = e.target.closest("button[data-tab]"); if(!b) return;
@@ -900,3 +902,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
