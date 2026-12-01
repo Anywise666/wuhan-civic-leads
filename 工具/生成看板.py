@@ -507,7 +507,7 @@ function renderStats(list){  const total=list.length;
   const ent=list.filter(x=>x.category==="涉企").length;
   const active=list.filter(x=>!/已办结|已解决/.test(x.status||"")).length;
   const a=list.filter(x=>x.verify_level==="A").length;
-  const items=[["总数",total,"","",""],["民生",civil,"","",""],["涉企",ent,"","",""],["社媒",SOCIAL.length," stat-social","social","不计入总数"]];
+  const items=[["总数",total,"","",""],["民生",civil,"","",""],["涉企",ent,"","",""],["社媒",SOCIAL.length," stat-social","social","未核验 · 不计入总数"]];
   stats.innerHTML = items.map(([k,v,cls,tab,tag])=>`<div class="stat${cls}"${tab?` data-tab="${tab}" role="button" tabindex="0" style="cursor:pointer"`:""}${tag?` title="${k}发现未核验，不计入正式线索总数"`:""}><b>${v}</b><span>${k}</span>${tag?`<span class="stat-tag">${tag}</span>`:""}</div>`).join("");
 }
 
@@ -906,5 +906,6 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
 
 
