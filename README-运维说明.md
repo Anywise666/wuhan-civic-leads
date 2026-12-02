@@ -82,3 +82,5 @@ systemctl status wuhan-leads.service         # 看最近一次执行结果
 - 该版 engines 要求 `node >=24.9.0`，所以必须装在 `/opt/node24`，22 虽然有 `--help` 能跑但不保证稳定。
 - headless 官方支持 stdin：`echo "任务" | dsh --profile headless`；`--permission-mode` 和 `--approval-policy never` 实测是合法 flag。
 - 服务器 SSH 主机指纹警告（非量子安全密钥交换）可忽略，不影响功能。
+- **WorkBuddy 上游登录过期（2026-12-02 实测）**：本地凭据文件还在但 refresh token 失效，`dsh` 归集会零工具调用空跑，旧逻辑照常生成/部署空看板，导致看板批次静默停在旧时间；日志关键字 `upstream login expired`。恢复：在服务器 `POST http://127.0.0.1:8790/v1/auth/device`（带桥令牌）拿 URL → 浏览器登录 WorkBuddy → 轮询 `GET /v1/auth/device?state=...` 到 `status: ready`（约 10 分钟有效）。run.sh 已加防护：命中登录过期或零工具调用即 `exit 3` 中止发布，不再污染看板。
+- **双机 push 冲突根治（2026-12-02）**：两台机器都写仓库时，旧逻辑 rebase 冲突后 abort 仍硬推分叉状态，5 次 push 全被 non-fast-forward 拒绝。run.sh 现改为 `sync_remote`：fetch → 按 ahead/behind 对齐/快进/`rebase -X theirs` 自动解冲突，接力文档（`报告/进度.md`、`README.md`、`README-运维说明.md`、`AGENTS.md`）取远端版，失败绝不硬推、下轮 timer 重试。此策略双机对称适用。
