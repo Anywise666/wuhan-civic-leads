@@ -1,8 +1,21 @@
 {
-  "ledger": 235,
-  "social": 144,
-  "reports": 30,
-  "errors": [],
+  "ledger": 237,
+  "social": 147,
+  "reports": 31,
+  "errors": [
+    {
+      "code": "social-id",
+      "msg": "社媒记录缺少 id"
+    },
+    {
+      "code": "social-id",
+      "msg": "社媒记录缺少 id"
+    },
+    {
+      "code": "social-id",
+      "msg": "社媒记录缺少 id"
+    }
+  ],
   "warnings": [
     {
       "code": "domain",
