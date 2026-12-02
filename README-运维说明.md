@@ -97,3 +97,18 @@ systemctl status wuhan-leads.service         # 看最近一次执行结果
 - **WorkBuddy 上游登录过期（2026-12-02 实测）**：本地凭据文件还在但 refresh token 失效，`dsh` 归集会零工具调用空跑，旧逻辑照常生成/部署空看板，导致看板批次静默停在旧时间；日志关键字 `upstream login expired`。恢复：在服务器 `POST http://127.0.0.1:8790/v1/auth/device`（带桥令牌）拿 URL → 浏览器登录 WorkBuddy → 轮询 `GET /v1/auth/device?state=...` 到 `status: ready`（约 10 分钟有效）。run.sh 已加防护：命中登录过期或零工具调用即 `exit 3` 中止发布，不再污染看板。
 - **双机 push 冲突根治（2026-12-02）**：两台机器都写仓库时，旧逻辑 rebase 冲突后 abort 仍硬推分叉状态，5 次 push 全被 non-fast-forward 拒绝。run.sh 现改为 `sync_remote`：fetch → 按 ahead/behind 对齐/快进/`rebase -X theirs` 自动解冲突，接力文档（`报告/进度.md`、`README.md`、`README-运维说明.md`、`AGENTS.md`）取远端版，失败绝不硬推、下轮 timer 重试。笔记本侧 `工具/更新线上.py` 的推送段也已同步为同样的策略（旧逻辑仅 push 失败后 pull --rebase 一次，有同类风险）。此策略双机对称适用。
 - **凭据到期提醒（2026-12-02）**：run.sh 每期从 `GET /v1/identity` 读 `auth.expiresAt`，剩余 ≤3 天每天在 error.log 告警、≤1 天用【紧急】标记；不阻塞归集。注意服务器 Python 3.6.8 无 `datetime.fromisoformat`，解析用 `strptime(exp[:19], "%Y-%m-%dT%H:%M:%S")`。登录仍须人工（设备码流程见上一条），提醒只保证不断档发现。
+- **GitHub Actions validate 失败（2026-12-03）**：`.github/workflows/validate.yml` 每次 push 跑 `python 工具/校验数据.py`；返回非 0 则 Actions 变红（与服务器定时归集、看板部署无关）。12-02 两次失败（commit `68fcb4d`、`8b34eea`）根因是 `数据/社媒发现.jsonl` 有 3 条社媒缺 `id` 字段（`[E] social-id`），来自 12-03 00:15 归集批次。已补齐 id（`XHS-20261203-001`、`DY-20261203-001/002`），并在 `部署/任务.txt` 第 39 行补了 id 必填规则（格式 `平台前缀-YYYYMMDD-三位序号`：XHS/WB/DY/KS/SOC，当天从 001 递增），防止后续归集再写出无 id 条目。修复提交 `110eb3a`，validate 已转绿（success）。排查手法：`python 工具/校验数据.py` 在本地/服务器可直接复现，`[E]` 是错误、`[W]` 是警告（警告不导致失败）。
+
+## 维护状态（最新，2026-12-03 06:44 CST）
+
+| 项 | 状态 |
+| --- | --- |
+| 远端 HEAD | `110eb3a`（修复社媒缺 id + 任务补规则）；本地、服务器均对齐，`git status` 干净 |
+| GitHub Actions | `validate` @ `110eb3a` = **success**；pages build 正常 |
+| 服务器定时 | 每 6 小时（`00,06,12,18:00`）；最近一次 12-03 06:06 成功（exit 0）；12-02 曾有 3 次 exit 1 已自愈 |
+| 数据校验 | 台账 250 条、社媒 147 条、报告 32 期；错误 0、警告 21（警告为域名白名单/报告模板，不影响） |
+| KZ 笔记本 | 需拉到最新 `110eb3a`（不只是 `be2b3b4`），否则 `部署/任务.txt` 的社媒 id 规则拿不到，手动归集仍可能写出无 id 条目导致 validate 变红 |
+
+说明：`be2b3b4`（12-02）修复的是 `更新线上.py`/`run.sh` 接力文档列表误含 AGENTS.md 的死代码问题；`110eb3a`（12-03）修复的是社媒缺 id 导致 GitHub Actions validate 失败。两次修复都要让 KZ 对齐到 `110eb3a`。
+
+双机冲突策略 `-X theirs` 是"冲突时保留本地（刚归集的新数据）"，前提是台账/看板为 append 型；若将来两台机器同时改同一条已存在线索的同一字段，自动解冲突会取本地、覆盖远端那次修改（不报错但远端改动丢失）。这是取舍不是 bug；当前 6 小时定时 + 两机错峰维护下概率很低，保持现状。
