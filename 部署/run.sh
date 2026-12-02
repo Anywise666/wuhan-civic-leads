@@ -216,7 +216,8 @@ sync_remote() {
   fi
 
   # 接力/配置类文档不是 append 型，本地旧值不应覆盖另一台机器的修正：一律取远端版本。
-  for f in '报告/进度.md' 'README.md' 'README-运维说明.md' 'AGENTS.md'; do
+  # AGENTS.md 不在发布仓库，勿列（checkout 不存在的文件会失败）
+  for f in '报告/进度.md' 'README.md' 'README-运维说明.md'; do
     if ! git diff --quiet origin/main -- "$f" 2>/dev/null; then
       git checkout origin/main -- "$f" 2>/dev/null && git add -- "$f" 2>/dev/null
     fi

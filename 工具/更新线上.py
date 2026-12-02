@@ -207,7 +207,8 @@ def main() -> int:
 
     # 推送（双机对称，2026-12-02）：先 fetch，按 ahead/behind 决定对齐/快进/自动解冲突。
     # 接力/配置类文档一律取远端版本，避免覆盖另一台机器的修正；解冲突失败绝不硬推。
-    DOCS = ["报告/进度.md", "README.md", "README-运维说明.md", "AGENTS.md"]
+    # 只列仓库中真实存在的接力/配置文档（AGENTS.md 不在发布仓库，勿列）
+    DOCS = ["报告/进度.md", "README.md", "README-运维说明.md"]
 
     def sync_remote() -> bool:
         if git("fetch", "origin", "main") != 0:
