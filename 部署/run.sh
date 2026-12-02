@@ -22,6 +22,45 @@ if ! curl -sS -o /dev/null http://127.0.0.1:8790/health 2>/dev/null; then
   systemctl start wb-bridge.service 2>/dev/null || true
   sleep 3
 fi
+
+# 凭据到期提醒（2026-12-02 加）：从 /v1/identity 读 auth.expiresAt，
+# 剩余 ≤3 天每天告警、≤1 天（当日）用醒目告警；不阻塞归集，只写 error.log。
+# 上游登录过期无法自动续期，必须人工重新登录；提前提醒可避免看板断档。
+if command -v python3 >/dev/null 2>&1; then
+  IDENT=$(curl -sS --max-time 8 http://127.0.0.1:8790/v1/identity -H "Authorization: Bearer ${WORKBUDDY_BRIDGE_TOKEN}" 2>/dev/null || true)
+  if [ -n "${IDENT}" ]; then
+    EXPIRY_WARN=$(printf '%s' "${IDENT}" | python3 -c '
+import sys, json, datetime
+try:
+    d = json.load(sys.stdin)
+    exp = d.get("auth", {}).get("expiresAt", "")
+    if not exp:
+        print(""); sys.exit(0)
+    from datetime import datetime, timezone
+    t = datetime.fromisoformat(exp.replace("Z", "+00:00"))
+    days = (t - datetime.now(timezone.utc)).total_seconds() / 86400
+    if days <= 0:
+        print("EXPIRED|" + exp)
+    elif days <= 1:
+        print("TODAY|%.1f|%s" % (days, exp))
+    elif days <= 3:
+        print("SOON|%.1f|%s" % (days, exp))
+    else:
+        print("")
+except Exception:
+    print("")
+' 2>/dev/null || true)
+    case "${EXPIRY_WARN}" in
+      TODAY*)
+        echo "$(date '+%F %T') 【紧急】WorkBuddy 登录凭据今天到期！请立即重新登录（POST /v1/auth/device），否则下一期归集将空跑。详情: ${EXPIRY_WARN}" >> logs/error.log ;;
+      SOON*)
+        echo "$(date '+%F %T') 【提醒】WorkBuddy 登录凭据 3 天内到期，请尽快重新登录。详情: ${EXPIRY_WARN}" >> logs/error.log ;;
+      EXPIRED*)
+        echo "$(date '+%F %T') 【已过期】WorkBuddy 登录凭据已过期，请立即重新登录。详情: ${EXPIRY_WARN}" >> logs/error.log ;;
+    esac
+  fi
+fi
+
 # 模型兜底：免费 hy4flash-free 被账号级 429 限流时，切到同名低成本 hy4flash (x0.03) 保证定时执行
 PATCH=/root/.dsh/profiles/headless/cordis.patch.yml
 PROBE_MODEL() {

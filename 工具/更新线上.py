@@ -205,11 +205,65 @@ def main() -> int:
         print("COMMIT_FAIL")
         return 3
 
-    if git("push", "origin", "main") != 0:
-        git("pull", "--rebase", "origin", "main")
-        if git("push", "origin", "main") != 0:
-            print("PUSH_FAIL")
-            return 4
+    # 推送（双机对称，2026-12-02）：先 fetch，按 ahead/behind 决定对齐/快进/自动解冲突。
+    # 接力/配置类文档一律取远端版本，避免覆盖另一台机器的修正；解冲突失败绝不硬推。
+    DOCS = ["报告/进度.md", "README.md", "README-运维说明.md", "AGENTS.md"]
+
+    def sync_remote() -> bool:
+        if git("fetch", "origin", "main") != 0:
+            print("FETCH_FAIL：跳过本轮推送")
+            return False
+        cnt = ["git", "rev-list", "--count"]
+
+        def revs(a, b):
+            p = subprocess.run(cnt + [a + ".." + b], cwd=REPO, env=ENV,
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+            try:
+                return int(p.stdout.strip() or 0)
+            except ValueError:
+                return 0
+
+        ahead, behind = revs("origin/main", "HEAD"), revs("HEAD", "origin/main")
+        if behind == 0:
+            return True
+        if ahead == 0:
+            # 本地无独有提交：快进对齐（含远端 force-push 重写历史的场景）
+            return git("reset", "--hard", "origin/main") == 0
+        # 真分叉：-X theirs 自动解冲突（台账/报告/看板为 append 型，保留本地新数据）
+        if git("-c", "user.name=Anywise666", "-c", "user.email=Anywise666@users.noreply.github.com",
+               "rebase", "-X", "theirs", "origin/main") != 0:
+            git("rebase", "--abort")
+            print("REBASE_CONFLICT：自动解冲突失败，放弃本轮推送（下次重跑重试，绝不硬推分叉状态）")
+            return False
+        # 接力/配置文档取远端版本
+        doc_changed = False
+        for f in DOCS:
+            dst = REPO / f
+            if dst.exists():
+                p = subprocess.run(["git", "diff", "--quiet", "origin/main", "--", f], cwd=REPO, env=ENV)
+                if p.returncode != 0:
+                    if git("checkout", "origin/main", "--", f) == 0:
+                        git("add", "--", f)
+                        doc_changed = True
+        if doc_changed:
+            git("-c", "user.name=Anywise666", "-c", "user.email=Anywise666@users.noreply.github.com",
+                "commit", "--amend", "--no-edit")
+        return True
+
+    pushed = False
+    for attempt in (1, 2, 3):
+        if not sync_remote():
+            print(f"SYNC_FAIL（第 {attempt} 次）")
+            time.sleep(attempt * 5)
+            continue
+        if git("push", "origin", "main") == 0:
+            pushed = True
+            break
+        print(f"PUSH_RETRY（第 {attempt} 次失败）")
+        time.sleep(attempt * 5)
+    if not pushed:
+        print("PUSH_FAIL：3 次均失败，下次重跑重试")
+        return 4
     print(f"PUSH_OK（{changed} 个文件）")
     return 0
 
