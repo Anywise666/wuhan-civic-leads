@@ -117,26 +117,70 @@ PY
   fi
 fi
 
-# 推送 GitHub（deploy key，5 次退避重试）
+# 推送 GitHub（deploy key）
+# 双机（服务器 + 本机）都会写这个仓库，且都可能重写历史；推送策略必须对两边对称、可自愈。
 KEY="${APP}/.ssh_deploy_key"
 [ -f "${KEY}" ] || KEY=/root/.ssh/wuhan_deploy
 export GIT_SSH_COMMAND="ssh -i ${KEY} -o IdentitiesOnly=yes -o UserKnownHostsFile=/root/.ssh/known_hosts"
-# 先提交让工作区和暂存区都干净，再 rebase（git rebase 要求两者都干净）
+GIT_USER="wuhan-leads-agent"; GIT_MAIL="agent@users.noreply.github.com"
+
+sync_remote() {
+  # fetch 失败（VPN/网络/认证）直接跳过，绝不硬推
+  git fetch origin main >> "${LOG}" 2>&1 || {
+    echo "$(date '+%F %T') fetch 失败，跳过本轮推送" >> logs/error.log
+    return 1
+  }
+
+  ahead=$(git rev-list --count origin/main..HEAD 2>/dev/null || echo 0)
+  behind=$(git rev-list --count HEAD..origin/main 2>/dev/null || echo 0)
+
+  if [ "${behind}" -eq 0 ]; then
+    return 0                      # 本地已含远端（或完全一致），直接 push
+  fi
+  if [ "${ahead}" -eq 0 ]; then
+    # 本地无独有提交：快进对齐（含远端 force-push 重写历史的场景）
+    git reset --hard origin/main >> "${LOG}" 2>&1 || return 1
+    return 0
+  fi
+
+  # 真分叉：两台机器各写了内容。用 -X theirs 自动解冲突——
+  # 台账/报告/看板是 append 型，冲突时保留本地刚生成的新数据；git 还会自动 drop 已在上游的重复提交。
+  if ! git -c user.name="${GIT_USER}" -c user.email="${GIT_MAIL}" \
+       rebase -X theirs origin/main >> "${LOG}" 2>&1; then
+    git rebase --abort 2>/dev/null || true
+    echo "$(date '+%F %T') rebase 自动解冲突失败，放弃本轮推送（下轮重试，绝不硬推分叉状态）" >> logs/error.log
+    return 1
+  fi
+
+  # 接力/配置类文档不是 append 型，本地旧值不应覆盖另一台机器的修正：一律取远端版本。
+  for f in '报告/进度.md' 'README.md' 'README-运维说明.md' 'AGENTS.md'; do
+    if ! git diff --quiet origin/main -- "$f" 2>/dev/null; then
+      git checkout origin/main -- "$f" 2>/dev/null && git add -- "$f" 2>/dev/null
+    fi
+  done
+  if ! git diff --cached --quiet 2>/dev/null; then
+    git -c user.name="${GIT_USER}" -c user.email="${GIT_MAIL}" commit --amend --no-edit >> "${LOG}" 2>&1 || true
+  fi
+  return 0
+}
+
+# 先提交让工作区和暂存区都干净（git rebase 要求两者都干净）
 git add -A >> "${LOG}" 2>&1
 if ! git diff --cached --quiet; then
-  git -c user.name="wuhan-leads-agent" -c user.email="agent@users.noreply.github.com" \
+  git -c user.name="${GIT_USER}" -c user.email="${GIT_MAIL}" \
       commit -m "自动归集 $(date '+%F %H:%M')" >> "${LOG}" 2>&1
 fi
-git fetch origin main >> "${LOG}" 2>&1 || true
-if ! git rebase origin/main >> "${LOG}" 2>&1; then
-  echo "$(date '+%F %T') rebase 冲突，abort 后仍尝试推送" >> logs/error.log
-  git rebase --abort 2>/dev/null || true
-fi
+
 pushed=0
-for attempt in 1 2 3 4 5; do
+for attempt in 1 2 3; do
+  if ! sync_remote; then
+    echo "$(date '+%F %T') sync attempt ${attempt} failed" >> logs/error.log
+    sleep $((attempt * 5))
+    continue
+  fi
   if git push origin main >> "${LOG}" 2>&1; then pushed=1; break; fi
   echo "$(date '+%F %T') push attempt ${attempt} failed" >> logs/error.log
-  sleep $((attempt * 10))
+  sleep $((attempt * 5))
 done
 [ "${pushed}" = "1" ] || echo "$(date '+%F %T') push failed after retries; next run retries" >> logs/error.log
 
