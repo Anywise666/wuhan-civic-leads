@@ -60,6 +60,28 @@ if command -v node >/dev/null 2>&1 && [ -f 工具/统计调用.mjs ]; then
   node 工具/统计调用.mjs >> "${LOG}" 2>&1 || echo "$(date '+%F %T') call stats failed" >> logs/error.log
 fi
 
+# 空跑/认证失败防护（2026-12-02 加）：
+# 上游登录过期时 dsh 会零工具调用空跑，旧逻辑照常生成看板/部署/推送，
+# 导致看板悄悄停在旧批次、还把空数据提交。这里一旦发现立即中止发布，
+# 不生成/部署/推送空数据，并让 systemd 记失败，便于及时发现（timer 下轮仍会重试）。
+PUB_GUARD=0
+if grep -qiE 'login expired|upstream_auth_error|no local login credential|bad or missing token' "${LOG}"; then
+  echo "$(date '+%F %T') 归集防护：WorkBuddy 上游登录态失效，本轮中止（需重新登录）" >> logs/error.log
+  PUB_GUARD=1
+fi
+LAST_STAT=$(tail -n 1 数据/调用统计.jsonl 2>/dev/null || true)
+if [ "${PUB_GUARD}" -eq 0 ] && [ -n "${LAST_STAT}" ]; then
+  TOTAL_CALLS=$(printf '%s' "${LAST_STAT}" | python3 -c 'import sys,json; print(json.loads(sys.stdin.read()).get("total",-1))' 2>/dev/null || echo -1)
+  if [ "${TOTAL_CALLS}" = "0" ]; then
+    echo "$(date '+%F %T') 归集防护：本期工具调用为 0（空跑），本轮中止发布" >> logs/error.log
+    PUB_GUARD=1
+  fi
+fi
+if [ "${PUB_GUARD}" -ne 0 ]; then
+  echo "$(date '+%F %T') done rc=${RC} (publish guarded, not deployed)" >> "${LOG}"
+  exit 3
+fi
+
 # 报告只保留最近 100 期
 if [ -d 报告 ]; then
   ls -1 报告/*.md 2>/dev/null | grep -v '/进度\.md$' | sort | head -n -100 | while read -r old; do rm -f "$old"; done
