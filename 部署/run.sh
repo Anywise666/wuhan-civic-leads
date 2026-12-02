@@ -36,8 +36,10 @@ try:
     exp = d.get("auth", {}).get("expiresAt", "")
     if not exp:
         print(""); sys.exit(0)
+    # 服务器 Python 3.6 无 fromisoformat：expiresAt 形如 2026-12-30T05:00:52.522Z，
+    # 取前 19 字符按 UTC 解析即可（桥返回的是 UTC）
     from datetime import datetime, timezone
-    t = datetime.fromisoformat(exp.replace("Z", "+00:00"))
+    t = datetime.strptime(exp[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
     days = (t - datetime.now(timezone.utc)).total_seconds() / 86400
     if days <= 0:
         print("EXPIRED|" + exp)
