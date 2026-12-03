@@ -128,21 +128,36 @@ const row = {
 console.log(`统计调用: ${row.session} 总调用 ${row.total}（搜索 ${row.web_search} 次=查询 ${row.search_queries} 条 / 小红书口径 ${row.xhs_links} 链接 / 抓取 ${row.web_fetch}）`);
 console.log(`成本: Search API ¥${row.search_cost_cny} + 小红书 Messages ¥${row.xhs_cost_cny}（${row.xhs_msg_tokens_in}+${row.xhs_msg_tokens_out} tok）= 合计 ¥${row.total_cost_cny}/期（高峰价上限，空闲时段约减半）`);
 
+// 幂等：同一 session 只保留一行（重跑不会重复计数）
+let lines = [];
+let hadOwn = false;
+if (fs.existsSync(OUT)) {
+  lines = fs.readFileSync(OUT, 'utf8').split('\n').filter(Boolean).filter((l) => {
+    try {
+      const o = JSON.parse(l);
+      if (o.session === row.session) { hadOwn = true; return false; }
+      return true;
+    } catch { return true; }
+  });
+}
+const prev = (() => {
+  if (!lines.length) return null;
+  try { return JSON.parse(lines[lines.length - 1]); } catch { return null; }
+})();
+
 // 断供告警：小红书链接连续两期为 0，写 error.log（不阻塞归集）
 try {
-  const prev = fs.existsSync(OUT)
-    ? fs.readFileSync(OUT, 'utf8').trim().split('\n').filter(Boolean).pop()
-    : null;
-  if (prev) {
-    const p = JSON.parse(prev);
-    if ((p.xhs_links || 0) === 0 && row.xhs_links === 0) {
-      const line = `${new Date().toISOString()} xhs dry: 连续两期小红书链接为 0（${p.session} / ${row.session}）\n`;
-      fs.appendFileSync(path.join(BASE, 'logs', 'error.log'), line, 'utf8');
-      console.log('告警: 小红书连续两期为 0，已记 logs/error.log');
-    }
+  if (prev && (prev.xhs_links || 0) === 0 && row.xhs_links === 0) {
+    const line = `${new Date().toISOString()} xhs dry: 连续两期小红书链接为 0（${prev.session} / ${row.session}）\n`;
+    fs.appendFileSync(path.join(BASE, 'logs', 'error.log'), line, 'utf8');
+    console.log('告警: 小红书连续两期为 0，已记 logs/error.log');
   }
 } catch { /* 统计失败不影响归集 */ }
+
 if (!DRY) {
-  fs.mkdirSync(path.dirname(OUT), { recursive: true });
-  fs.appendFileSync(OUT, JSON.stringify(row) + '\n', 'utf8');
+  lines.push(JSON.stringify(row));
+  const tmp = OUT + '.tmp';
+  fs.writeFileSync(tmp, lines.join('\n') + '\n', 'utf8');
+  fs.renameSync(tmp, OUT);
+  console.log(`已写入 ${lines.length} 行（本 session ${hadOwn ? '覆盖旧行' : '新增'}）`);
 }
