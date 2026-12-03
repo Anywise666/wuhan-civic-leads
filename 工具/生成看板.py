@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 r"""生成单文件线索看板：数据\线索台账.jsonl -> 看板\index.html
 
 用法：
@@ -830,8 +830,21 @@ def main() -> int:
         if x.get("title"):
             ledger_titles.add(re.sub(r"\s+", "", str(x["title"])))
 
+    # 小红书 360 兜底检索只给"搜索摘要…未核验"空壳，无真实诉求，占位数且误导。
+    # 判定：摘要是搜索摘要套话、或标题是榜单/汇总噪声——只过滤小红书（其他平台摘要质量稳定）。
+    def _is_hollow(s, real):
+        if real != "小红书":
+            return False
+        title = str(s.get("title") or "")
+        summary = str(s.get("summary") or "")
+        if re.search(r"榜单|今日榜单|汇总|合集|排行榜", title):
+            return True
+        if re.search(r"搜索摘要|仅为.{0,12}标题|内容仅为搜索摘要|仅作线索标现", summary) and len(summary) < 60:
+            return True
+        return False
+
     social_rows = []
-    dropped_nonsocial = dropped_dup = 0
+    dropped_nonsocial = dropped_dup = dropped_hollow = 0
     for s in social_raw:
         real = _social_platform(s.get("url"))
         if not real:
@@ -840,10 +853,13 @@ def main() -> int:
         if _norm_url(s.get("url")) in ledger_urls or re.sub(r"\s+", "", str(s.get("title") or "")) in ledger_titles:
             dropped_dup += 1
             continue
+        if _is_hollow(s, real):
+            dropped_hollow += 1
+            continue
         s = dict(s)
         s["platform"] = real  # 用 URL 判定的真实平台覆盖采集标记
         social_rows.append(s)
-    print(f"社媒清洗：原始 {len(social_raw)} 条，剔除非社媒 {dropped_nonsocial} 条，剔除与台账重复 {dropped_dup} 条，保留 {len(social_rows)} 条")
+    print(f"社媒清洗：原始 {len(social_raw)} 条，剔除非社媒 {dropped_nonsocial} 条，剔除与台账重复 {dropped_dup} 条，剔除小红书空壳 {dropped_hollow} 条，保留 {len(social_rows)} 条")
 
     display_rows, cap_note = cap_rows(rows)
 
