@@ -51,13 +51,14 @@ dsh --profile headless --permission-mode workspace-write --approval-policy never
 
 在旧笔记本 KZ 上改代码、推送、部署前，按此走，避免双机冲突：
 
-1. **先拉最新再改**：`git fetch origin && git rebase origin/main`（本地有未提交改动要先 `commit` 再 rebase）。若 `git fetch` 提示 `forced update`，不要 rebase，确认本地改动已在远端后用 `git reset --hard origin/main` 对齐。
+1. **先拉最新、核对 HEAD 再改**：`git fetch origin && git rebase origin/main`（本地有未提交改动要先 `commit` 再 rebase），然后 `git log -1 --oneline` 确认 HEAD 已到远端最新（2026-12-03 起为 `9d96092` 或更新）。若 `git fetch` 提示 `forced update`，不要 rebase，确认本地改动已在远端后用 `git reset --hard origin/main` 对齐。
+   - **不要跳过这步**：KZ 若停在旧版本直接维护会踩三个坑——① 没有 `部署/任务.txt` 的社媒 id 必填规则（`110eb3a`），手动归集写出无 id 条目会让 GitHub Actions `validate` 变红；② 没有 `工具/搜小红书.py` 的 20 组词池轮换（`1c7c929`），小红书产出趋近 0；③ 没有 `工具/更新线上.py` 的最新 `sync_remote`（`be2b3b4` 起），推送可能重演 non-fast-forward 连拒。
 2. **改完推送**：直接 `git push origin main`。`工具/更新线上.py` 部署脚本的推送段已内置 `sync_remote`（fetch→按 ahead/behind 对齐/快进/`rebase -X theirs` 自动解冲突，接力文档取远端，失败不硬推），所以通过它推送会自动解冲突；手动 `git push` 则要先做完第 1 步。
 3. **解冲突失败时**：脚本会打印 `REBASE_CONFLICT` / `PUSH_FAIL` 并放弃本轮（不会硬推分叉）；此时不要强推，先比对本地与远端差异，或找 NUC 侧协同后再重跑。
 4. **部署服务器**：部署流程不变（素材同步见上）；服务器 run.sh 已经是同款 `sync_remote`，两边对称。
-5. **重要**：KZ 上必须拉到含本节的 `更新线上.py` 新版才会生效；服务器已自动同步，无需手动。
+5. **小红书轮换状态是本地文件**：`数据/.xhs_query_state.json` 不入 git，KZ 与服务器各自独立轮换、互不影响，符合手动维护机定位。KZ 手动跑小红书归集时用 KZ 自己的状态文件即可，无需与服务器同步。
 
-一句话：**先拉后改、改完再推、冲突交给 sync_remote、解不开就停手别硬推**。
+一句话：**先拉到最新 HEAD 再改、改完再推、冲突交给 sync_remote、解不开就停手别硬推**。
 
 ## systemd timer（已配好文件，待启用）
 
