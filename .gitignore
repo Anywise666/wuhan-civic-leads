@@ -1,4 +1,4 @@
-﻿token.txt
+token.txt
 发布/
 _acl-recovery/
 *.zip
@@ -12,6 +12,7 @@ wb-bridge/
 .work/
 数据/*.bak-backfill
 数据/*.bak-*
+数据/.xhs_query_state.json
 数据/归档/
 
 部署/*.bak-*

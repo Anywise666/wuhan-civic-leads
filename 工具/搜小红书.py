@@ -13,8 +13,9 @@
 不走 Search API 按次计费；360 兜底免费。
 
 用法：
-    python3 工具/搜小红书.py           # 2 次 Messages 搜索
+    python3 工具/搜小红书.py           # 从 20 组词池轮换取 6 组 Messages 搜索
     python3 工具/搜小红书.py --fallback-only   # 只跑 360
+轮换状态存 数据/.xhs_query_state.json（不入 git）；连续 2 期 0 新增自动跳批。
 """
 import gzip
 import json
@@ -30,10 +31,60 @@ SOCIAL = BASE / "数据" / "社媒发现.jsonl"
 ENV = Path("/etc/wuhan-leads.env")
 XHS = re.compile(r'https?://(?:www\.)?xiaohongshu\.com/(?:explore|discovery/item)/[A-Za-z0-9]+')
 COMPLAINT = re.compile(r"投诉|维权|退费|退款|欠薪|讨薪|扰民|物业|延期|交房|避坑|避雷|举报|违建|停工|烂尾|停水|漏水|噪音")
+# 大词池轮换（2026-12-03）：旧版固定 2 组词衰减到 0 新增；实测多维主题词每组能拿 7-10 条新链接。
+# 每期从词池按顺序取 QUERIES_PER_RUN 组，cursor 记录位置；连续 2 期 0 新增则强制跳一批（A+C 策略）。
 QUERIES = [
     "site:xiaohongshu.com 武汉 物业 投诉 维权 退费",
     "site:xiaohongshu.com 武汉 欠薪 噪音 延期交房 违建",
+    "site:xiaohongshu.com 武汉 退费 预付卡 维权",
+    "site:xiaohongshu.com 武汉 租房 押金 房东 退租",
+    "site:xiaohongshu.com 武汉 延期交房 烂尾 停工 保交楼",
+    "site:xiaohongshu.com 武汉 装修 漏水 维权 装修公司",
+    "site:xiaohongshu.com 武汉 健身 美容 预付卡 跑路",
+    "site:xiaohongshu.com 武汉 违建 噪音 扰民 举报",
+    "site:xiaohongshu.com 武汉 中介 租房 被骗 曝光",
+    "site:xiaohongshu.com 武汉 开发商 虚假宣传 维权",
+    "site:xiaohongshu.com 武汉 教育 培训 退费 投诉",
+    "site:xiaohongshu.com 武汉 医疗 医院 投诉 曝光",
+    "site:xiaohongshu.com 武汉 交通 地铁 公交 投诉",
+    "site:xiaohongshu.com 武汉 小区 物业费 避雷",
+    "site:xiaohongshu.com 武汉 求职 招聘 欠薪 骗局",
+    "site:xiaohongshu.com 武汉 二手房 买房 纠纷 曝光",
+    "site:xiaohongshu.com 武汉 快递 物流 丢件 投诉",
+    "site:xiaohongshu.com 武汉 餐饮 消费 维权 避雷",
+    "site:xiaohongshu.com 武汉 停车 收费 投诉",
+    "site:xiaohongshu.com 武汉 装修 押金 不退 投诉",
 ]
+QUERIES_PER_RUN = 6
+STATE = BASE / "数据" / ".xhs_query_state.json"
+
+
+def load_state() -> dict:
+    try:
+        return json.loads(STATE.read_text(encoding="utf-8"))
+    except Exception:
+        return {"cursor": 0, "zero": 0}
+
+
+def save_state(cursor: int, zero: int) -> None:
+    try:
+        STATE.write_text(json.dumps({"cursor": cursor, "zero": zero}, ensure_ascii=False), encoding="utf-8")
+    except Exception as e:
+        print(f"# 状态文件写入失败（不影响本轮）: {str(e)[:60]}", file=sys.stderr)
+
+
+def pick_queries(state: dict) -> tuple:
+    """按 cursor 取 6 组并推进；连续 2 期 0 新增额外跳一批。返回 (本期的查询列表, 新 cursor)。"""
+    n = len(QUERIES)
+    cursor = int(state.get("cursor", 0)) % n
+    zero = int(state.get("zero", 0))
+    picked = [QUERIES[(cursor + i) % n] for i in range(QUERIES_PER_RUN)]
+    new_cursor = (cursor + QUERIES_PER_RUN) % n
+    if zero >= 2:
+        # 连续 2 期 0 新增：跳过当前这批，换下一批
+        print(f"# 连续 {zero} 期 0 新增，轮换到下一批查询词", file=sys.stderr)
+        new_cursor = (new_cursor + QUERIES_PER_RUN) % n
+    return picked, new_cursor
 
 
 def api_key() -> str:
@@ -104,9 +155,11 @@ def fallback_360() -> list:
 def main() -> int:
     key = api_key()
     seen = known_urls()
+    state = load_state()
+    queries, new_cursor = pick_queries(state)
     found, used = [], []
     if key and "--fallback-only" not in sys.argv:
-        for q in QUERIES:
+        for q in queries:
             try:
                 items, usage = messages_search(q, key)
             except Exception as e:
@@ -134,8 +187,11 @@ def main() -> int:
         seen.add(url)
         kept.append((url, title or "（无标题）"))
 
+    zero = 0 if kept else int(state.get("zero", 0)) + 1
+    save_state(new_cursor, zero)
     print(f"# 调用 {len(used)} 次 Messages 搜索 {json.dumps(used, ensure_ascii=False) if used else ''}")
     print(f"# 小红书链接 {len(kept)} 条（已去重、已排除社媒发现.jsonl 已有）")
+    print(f"# 查询轮换状态 cursor={new_cursor} consecutive_zero={zero}")
     for url, title in kept:
         print(f"{url}\t{title}")
     return 0
