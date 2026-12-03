@@ -106,9 +106,11 @@ fi
 # 导致看板悄悄停在旧批次、还把空数据提交。这里一旦发现立即中止发布，
 # 不生成/部署/推送空数据，并让 systemd 记失败，便于及时发现（timer 下轮仍会重试）。
 PUB_GUARD=0
+GUARD_REASON=""
 if grep -qiE 'login expired|upstream_auth_error|no local login credential|bad or missing token' "${LOG}"; then
   echo "$(date '+%F %T') 归集防护：WorkBuddy 上游登录态失效，本轮中止（需重新登录）" >> logs/error.log
   PUB_GUARD=1
+  GUARD_REASON="auth-expired"
 fi
 LAST_STAT=$(tail -n 1 数据/调用统计.jsonl 2>/dev/null || true)
 if [ "${PUB_GUARD}" -eq 0 ] && [ -n "${LAST_STAT}" ]; then
@@ -116,10 +118,13 @@ if [ "${PUB_GUARD}" -eq 0 ] && [ -n "${LAST_STAT}" ]; then
   if [ "${TOTAL_CALLS}" = "0" ]; then
     echo "$(date '+%F %T') 归集防护：本期工具调用为 0（空跑），本轮中止发布" >> logs/error.log
     PUB_GUARD=1
+    GUARD_REASON="zero-calls"
   fi
 fi
 if [ "${PUB_GUARD}" -ne 0 ]; then
-  echo "$(date '+%F %T') done rc=${RC} (publish guarded, not deployed)" >> "${LOG}"
+  # 醒目告警：一行 ALERT 前缀，便于 grep / 外部监控抓取
+  echo "$(date '+%F %T') ALERT: 本期未发布 reason=${GUARD_REASON} rc=${RC}（查 logs/error.log 与 ${LOG}）" >> logs/error.log
+  echo "$(date '+%F %T') done rc=${RC} (publish guarded: ${GUARD_REASON}, not deployed)" >> "${LOG}"
   exit 3
 fi
 

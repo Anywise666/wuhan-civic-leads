@@ -1,18 +1,19 @@
 token.txt
-发布/
-_acl-recovery/
 *.zip
 __pycache__/
 .ssh_*
 logs/
 .deploy-site/
-
-wb-bridge/
-部署/*.bak-workbuddy
 .work/
-数据/*.bak-backfill
-数据/*.bak-*
+wb-bridge/
+
+# 本机发布用的子克隆，不是内容
+发布/
+_acl-recovery/
+
+# 备份/临时文件（历史遗留曾因 .gitignore 里中文写成乱码而漏网）
+部署/*.bak*
+数据/*.bak*
 数据/.xhs_query_state.json
 数据/归档/
-
-部署/*.bak-*
+*.bak-*
