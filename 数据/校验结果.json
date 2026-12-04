@@ -1,7 +1,7 @@
 {
-  "ledger": 330,
-  "social": 230,
-  "reports": 38,
+  "ledger": 333,
+  "social": 238,
+  "reports": 39,
   "errors": [],
   "warnings": [
     {
@@ -35,6 +35,10 @@
     {
       "code": "domain",
       "msg": "WH-20261202-012 来源域名不在白名单：www.hongshan.gov.cn"
+    },
+    {
+      "code": "published",
+      "msg": "WH-20261205-002 缺少 published_at"
     },
     {
       "code": "report-template",
