@@ -1,8 +1,13 @@
 {
-  "ledger": 333,
-  "social": 238,
-  "reports": 39,
-  "errors": [],
+  "ledger": 341,
+  "social": 249,
+  "reports": 40,
+  "errors": [
+    {
+      "code": "dup-fingerprint",
+      "msg": "去重指纹重复 cjn:4117685 × 2"
+    }
+  ],
   "warnings": [
     {
       "code": "domain",
