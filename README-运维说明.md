@@ -51,7 +51,7 @@ dsh --profile headless --permission-mode workspace-write --approval-policy never
 
 在旧笔记本 KZ 上改代码、推送、部署前，按此走，避免双机冲突：
 
-1. **先拉最新、核对 HEAD 再改**：`git fetch origin && git rebase origin/main`（本地有未提交改动要先 `commit` 再 rebase），然后 `git log -1 --oneline` 确认 HEAD 已到远端最新（2026-12-03 起为 `9d96092` 或更新）。若 `git fetch` 提示 `forced update`，不要 rebase，确认本地改动已在远端后用 `git reset --hard origin/main` 对齐。
+1. **先拉最新、核对 HEAD 再改**：`git fetch origin && git rebase origin/main`（本地有未提交改动要先 `commit` 再 rebase），然后 `git log -1 --oneline` 确认 HEAD 已到远端最新（以 `git log -1 origin/main` 为准，当前为 `7532ffe`；不要硬记某个提交号，每次 fetch 后以远端为准）。若 `git fetch` 提示 `forced update`，不要 rebase，确认本地改动已在远端后用 `git reset --hard origin/main` 对齐。
    - **不要跳过这步**：KZ 若停在旧版本直接维护会踩三个坑——① 没有 `部署/任务.txt` 的社媒 id 必填规则（`110eb3a`），手动归集写出无 id 条目会让 GitHub Actions `validate` 变红；② 没有 `工具/搜小红书.py` 的 20 组词池轮换（`1c7c929`），小红书产出趋近 0；③ 没有 `工具/更新线上.py` 的最新 `sync_remote`（`be2b3b4` 起），推送可能重演 non-fast-forward 连拒。
 2. **改完推送**：直接 `git push origin main`。`工具/更新线上.py` 部署脚本的推送段已内置 `sync_remote`（fetch→按 ahead/behind 对齐/快进/`rebase -X theirs` 自动解冲突，接力文档取远端，失败不硬推），所以通过它推送会自动解冲突；手动 `git push` 则要先做完第 1 步。
 3. **解冲突失败时**：脚本会打印 `REBASE_CONFLICT` / `PUSH_FAIL` 并放弃本轮（不会硬推分叉）；此时不要强推，先比对本地与远端差异，或找 NUC 侧协同后再重跑。
@@ -99,6 +99,7 @@ systemctl status wuhan-leads.service         # 看最近一次执行结果
 - **双机 push 冲突根治（2026-12-02）**：两台机器都写仓库时，旧逻辑 rebase 冲突后 abort 仍硬推分叉状态，5 次 push 全被 non-fast-forward 拒绝。run.sh 现改为 `sync_remote`：fetch → 按 ahead/behind 对齐/快进/`rebase -X theirs` 自动解冲突，接力文档（`报告/进度.md`、`README.md`、`README-运维说明.md`、`AGENTS.md`）取远端版，失败绝不硬推、下轮 timer 重试。笔记本侧 `工具/更新线上.py` 的推送段也已同步为同样的策略（旧逻辑仅 push 失败后 pull --rebase 一次，有同类风险）。此策略双机对称适用。
 - **凭据到期提醒（2026-12-02）**：run.sh 每期从 `GET /v1/identity` 读 `auth.expiresAt`，剩余 ≤3 天每天在 error.log 告警、≤1 天用【紧急】标记；不阻塞归集。注意服务器 Python 3.6.8 无 `datetime.fromisoformat`，解析用 `strptime(exp[:19], "%Y-%m-%dT%H:%M:%S")`。登录仍须人工（设备码流程见上一条），提醒只保证不断档发现。
 - **GitHub Actions validate 失败（2026-12-03）**：`.github/workflows/validate.yml` 每次 push 跑 `python 工具/校验数据.py`；返回非 0 则 Actions 变红（与服务器定时归集、看板部署无关）。12-02 两次失败（commit `68fcb4d`、`8b34eea`）根因是 `数据/社媒发现.jsonl` 有 3 条社媒缺 `id` 字段（`[E] social-id`），来自 12-03 00:15 归集批次。已补齐 id（`XHS-20261203-001`、`DY-20261203-001/002`），并在 `部署/任务.txt` 第 39 行补了 id 必填规则（格式 `平台前缀-YYYYMMDD-三位序号`：XHS/WB/DY/KS/SOC，当天从 001 递增），防止后续归集再写出无 id 条目。修复提交 `110eb3a`，validate 已转绿（success）。排查手法：`python 工具/校验数据.py` 在本地/服务器可直接复现，`[E]` 是错误、`[W]` 是警告（警告不导致失败）。
+- **GitHub Actions validate 失败（2026-12-05）**：commit `caba01f`（06:07 自动归集）报 `[E] dup-fingerprint: cjn:4117685 × 2`。同一条城市留言板诉求（`tid=4117685`）被重复入库——旧条目 `WH-20261129-006`（11-29，A 级，完整 API 核验）与新条目 `WH-20261205-004`（12-05，B 级，搜索摘要）fingerprint 都是 `cjn:4117685`，但 `ref_no` 一个是 `4117685`、一个是 `cjn:4117685`，标题也一字不同，DSH 去重时未识别为同一条。处置：删除新重复条目、保留旧的（证据更全）；并在 `部署/任务.txt` 第 29 行补归一化规则——`cjn:4117685`/`cjn-4117685`/`4117685` 取纯数字比对，同源 URL 也算同一条，写入前扫台账有则只更新状态不新增。修复提交 `7532ffe`，validate 转绿。这类 validate 失败都可 `python 工具/校验数据.py` 本地复现后按 `[E]` 定位。
 
 ## 小红书渠道评估（2026-12-03）
 
@@ -112,13 +113,13 @@ systemctl status wuhan-leads.service         # 看最近一次执行结果
 
 | 项 | 状态 |
 | --- | --- |
-| 远端 HEAD | `1c7c929`（小红书 20 组词池轮换）；本地、服务器均对齐，`git status` 干净 |
-| GitHub Actions | `validate` = **success**；pages build 正常 |
-| 服务器定时 | 每 6 小时（`00,06,12,18:00`）；最近一次 12-03 12:06 成功；12-02 曾有 3 次 exit 1 已自愈 |
-| 数据校验 | 台账 263 条、社媒 150 条（看板展示 143，过滤空壳 7）、报告 32 期；错误 0 |
-| 线上看板 | CloudBase 已部署，验证小红书 14 条、空壳 0 |
-| KZ 笔记本 | 需拉到最新 `6b99458`（至少 `110eb3a`），否则拿不到社媒 id 规则与空壳过滤 |
+| 远端 HEAD | `7532ffe`（重复指纹修复 + 编号归一化去重规则）；本地、服务器均对齐，`git status` 干净 |
+| GitHub Actions | `validate` @ `7532ffe` = **success**；pages build 正常 |
+| 服务器定时 | 每 6 小时（`00,06,12,18:00`）；最近一次 12-05 06:07 成功；validate 失败与定时执行无关（定时本身 exit 0） |
+| 数据校验 | 台账 340 条、社媒 249 条、报告 40 期；错误 0、警告 22 |
+| 线上看板 | CloudBase 已部署（12-03），小红书词池轮换已生效 |
+| KZ 笔记本 | 需拉到最新 `7532ffe`；至少含 `110eb3a` 的社媒 id 规则、`1c7c929` 的词池轮换、`7532ffe` 的编号归一化去重规则 |
 
-说明：`be2b3b4`（12-02）修复接力文档列表误含 AGENTS.md 的死代码；`110eb3a`（12-03）修复社媒缺 id 导致 Actions validate 失败；`6b99458`（12-03）过滤小红书 360 空壳。KZ 应对齐到 `6b99458`。
+说明：`be2b3b4`（12-02）修复接力文档列表误含 AGENTS.md 的死代码；`110eb3a`/`7532ffe` 分别修复社媒缺 id、重复指纹导致的 Actions validate 失败；`6b99458`（12-03）过滤小红书 360 空壳；`1c7c929`（12-03）小红书 20 组词池轮换。KZ 应对齐到 `7532ffe`。
 
 双机冲突策略 `-X theirs` 是"冲突时保留本地（刚归集的新数据）"，前提是台账/看板为 append 型；若将来两台机器同时改同一条已存在线索的同一字段，自动解冲突会取本地、覆盖远端那次修改（不报错但远端改动丢失）。这是取舍不是 bug；当前 6 小时定时 + 两机错峰维护下概率很低，保持现状。
