@@ -678,7 +678,7 @@ document.addEventListener("click", e=>{
   if(!filtersEl.contains(e.target) && e.target.id !== "filterToggle") filtersEl.classList.remove("open");
 });
 
-document.getElementById("gen").textContent = "生成时间：" + "2026-12-05 15:57 · 台账共 358 条" + " · 覆盖窗口 2026-10-26 至 2026-11-25";
+document.getElementById("gen").textContent = "生成时间：" + "2026-12-05 16:03 · 台账共 358 条" + " · 覆盖窗口 2026-10-26 至 2026-11-25";
 document.getElementById("lastUpdate").textContent = NEW_BASIS.replace("最新采集批次","").trim();
 document.getElementById("newCountBtn").textContent = String(NEW_COUNT);
 document.getElementById("socNewCountBtn").textContent = String(SOC_NEW_COUNT);
@@ -720,7 +720,10 @@ document.getElementById("helpModal").addEventListener("click", e=>{ if(e.target.
 
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
+      reg.update().catch(() => {});            // 每次打开主动检查新版 SW（缓存版本号变更即触发清旧缓存）
+      setInterval(() => reg.update().catch(() => {}), 3600000); // 页面常开时每小时检查一次
+    }).catch(() => {});
   });
 }
 </script>

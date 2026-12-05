@@ -755,7 +755,10 @@ document.getElementById("helpModal").addEventListener("click", e=>{ if(e.target.
 
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
+      reg.update().catch(() => {});            // 每次打开主动检查新版 SW（缓存版本号变更即触发清旧缓存）
+      setInterval(() => reg.update().catch(() => {}), 3600000); // 页面常开时每小时检查一次
+    }).catch(() => {});
   });
 }
 </script>

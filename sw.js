@@ -1,5 +1,8 @@
-/* 武汉诉求线索看板 Service Worker：在线优先、离线回退 */
-const CACHE = "wuhan-leads-v1";
+/* 武汉诉求线索看板 Service Worker：网络优先、离线回退
+ * 缓存名带版本号：每次数据/看板结构变化后改 CACHE 版本号，
+ * 新 SW 安装时 activate 会自动删除所有旧缓存，用户无需手动清缓存。
+ */
+const CACHE = "wuhan-leads-v2";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
