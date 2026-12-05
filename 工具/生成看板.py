@@ -843,8 +843,20 @@ def main() -> int:
             return True
         return False
 
+    # 中等质量门槛（2026-12-05）：词池轮换后小红书标题党/泛经验帖混入（"避雷清单/这操作离谱/劝大家留意"），
+    # 无具体对象也无金额。保留"有金额数字 或 有量词 或 有具体对象（小区/楼盘/公司/道路/场所）"的，
+    # 其余纯情绪吐槽/泛经验帖剔除。只作用于小红书，其他平台不动。
+    def _is_low_quality(s, real):
+        if real != "小红书":
+            return False
+        text = str(s.get("title") or "") + " " + str(s.get("summary") or "")
+        has_number = bool(re.search(r"\d", text))
+        has_measure = bool(re.search(r"元|块|万|折|%|小时|天|月|年", text))
+        has_object = bool(re.search(r"小区|楼盘|公司|路|店|广场|医院|学校|停车场|地铁|区", text))
+        return not (has_number or has_measure or has_object)
+
     social_rows = []
-    dropped_nonsocial = dropped_dup = dropped_hollow = 0
+    dropped_nonsocial = dropped_dup = dropped_hollow = dropped_lowq = 0
     for s in social_raw:
         real = _social_platform(s.get("url"))
         if not real:
@@ -856,10 +868,13 @@ def main() -> int:
         if _is_hollow(s, real):
             dropped_hollow += 1
             continue
+        if _is_low_quality(s, real):
+            dropped_lowq += 1
+            continue
         s = dict(s)
         s["platform"] = real  # 用 URL 判定的真实平台覆盖采集标记
         social_rows.append(s)
-    print(f"社媒清洗：原始 {len(social_raw)} 条，剔除非社媒 {dropped_nonsocial} 条，剔除与台账重复 {dropped_dup} 条，剔除小红书空壳 {dropped_hollow} 条，保留 {len(social_rows)} 条")
+    print(f"社媒清洗：原始 {len(social_raw)} 条，剔除非社媒 {dropped_nonsocial} 条，剔除与台账重复 {dropped_dup} 条，剔除小红书空壳 {dropped_hollow} 条，剔除小红书低质 {dropped_lowq} 条，保留 {len(social_rows)} 条")
 
     display_rows, cap_note = cap_rows(rows)
 
