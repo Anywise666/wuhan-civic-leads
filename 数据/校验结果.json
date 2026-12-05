@@ -1,13 +1,8 @@
 {
-  "ledger": 341,
-  "social": 249,
-  "reports": 40,
-  "errors": [
-    {
-      "code": "dup-fingerprint",
-      "msg": "去重指纹重复 cjn:4117685 × 2"
-    }
-  ],
+  "ledger": 358,
+  "social": 263,
+  "reports": 41,
+  "errors": [],
   "warnings": [
     {
       "code": "domain",
@@ -44,6 +39,10 @@
     {
       "code": "published",
       "msg": "WH-20261205-002 缺少 published_at"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261205-029 来源域名不在白名单：news.qq.com"
     },
     {
       "code": "report-template",
