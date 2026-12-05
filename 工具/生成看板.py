@@ -854,7 +854,13 @@ def main() -> int:
     # 用户明确：有具体名但只用"避雷"措辞、无硬细节的也算无效。只作用于小红书。
     _XHS_GUIDE = re.compile(r"攻略|指南|必看|清单|律师|法律|颁布|\d+招|劝大家|留心|注意细节|经验|心得|干货|教程|必读|有用吗|今日榜单|汇总|上了武汉城市留言板")
     _XHS_EMOTION = re.compile(r"避雷|离谱|真坑|太坑|坑人|吐槽|遇雷|遇坑|血泪|一言难尽|只坑|遭罪|糟心|恶心|不堪入目|很坑|最坑|这操作|新坑|避坑|不爽")
-    _XHS_HARD = re.compile(r"\d+元|\d+万|\d+块|\d+%|12315|12345|报警|举报|起诉|投诉|卫健委|税务|中毒|吃出|异物|苍蝇|虫子|丢件|关店|闭店|失联|停工|烂尾|押金不退|不退押金|强扣|拖欠|欠薪|被指|伪造|违规|商改住|无证|拍照车牌|不送电|退款|退费|维权")
+    _XHS_HARD = re.compile(r"\d+元|\d+万|\d+块|\d+%|12315|12345|报警|举报|起诉|投诉|卫健委|税务|中毒|吃出|异物|苍蝇|虫子|丢件|关店|闭店|失联|停工|烂尾|押金不退|不退押金|强扣|拖欠|欠薪|被指|伪造|违规|商改住|无证|拍照车牌|不送电|退款|退费|维权|死亡|致死")
+    # 空壳：标题像诉求但摘要明确说没内容/未点名/细节未核验。
+    _XHS_EMPTY = re.compile(r"未点名|正文细节未核验|具体诉求未核验|具体情形未核验|具体事项未核实|具体门店.{0,8}未核验|细节未核验|内容未核实")
+    # 非诉求帖：新闻资讯（有救了/终于交付）、生活社交（想练/姐妹们/求推荐）、泛提醒（买房警惕/险些被骗）。
+    _XHS_NONLEAD = re.compile(r"有救了|终于交付|想练|姐妹们|求推荐|找搭子|险些被骗|买房警惕|警惕[:：]")
+    # 纯猜测（尚无事实）：很可能要|怀疑…跑路|疑似要。
+    _XHS_GUESS = re.compile(r"很可能要|疑似要|怀疑.{0,8}跑路")
 
     def _is_low_quality(s, real):
         if real != "小红书":
@@ -864,6 +870,12 @@ def main() -> int:
         if _XHS_GUIDE.search(title):
             return True
         if _XHS_EMOTION.search(title) and not _XHS_HARD.search(summary):
+            return True
+        if _XHS_EMPTY.search(summary):
+            return True
+        if _XHS_NONLEAD.search(title):
+            return True
+        if _XHS_GUESS.search(title):
             return True
         return False
 
