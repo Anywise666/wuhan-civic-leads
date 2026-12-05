@@ -843,17 +843,26 @@ def main() -> int:
             return True
         return False
 
-    # 中等质量门槛（2026-12-05）：词池轮换后小红书标题党/泛经验帖混入（"避雷清单/这操作离谱/劝大家留意"），
-    # 无具体对象也无金额。保留"有金额数字 或 有量词 或 有具体对象（小区/楼盘/公司/道路/场所）"的，
-    # 其余纯情绪吐槽/泛经验帖剔除。只作用于小红书，其他平台不动。
+    # 小红书质量门槛（2026-12-05 收紧）：词池轮换后混入大量"避雷/攻略"标题党。
+    # 规则：① 标题是科普/攻略/清单/榜单（律师法律/攻略/指南/必看/N招/留心/经验/清单/有用吗…）→ 剔除；
+    #       ② 标题是情绪吐槽（避雷/离谱/坑/吐槽/遇雷/血泪/遭罪/糟心/避坑…）且摘要无"硬证据"→ 剔除。
+    # 硬证据 = 金额数字 或 官方/法律行动（12315/12345/报警/举报/投诉/卫健委/税务）
+    #          或 具体损害事实（中毒/吃出异物/丢件/关店失联/停工/欠薪/退款/商改住/被指…）。
+    # 用户明确：有具体名但只用"避雷"措辞、无硬细节的也算无效。只作用于小红书。
+    _XHS_GUIDE = re.compile(r"攻略|指南|必看|清单|律师|法律|颁布|\d+招|劝大家|留心|注意细节|经验|心得|干货|教程|必读|有用吗|今日榜单|汇总|上了武汉城市留言板")
+    _XHS_EMOTION = re.compile(r"避雷|离谱|真坑|太坑|坑人|吐槽|遇雷|遇坑|血泪|一言难尽|只坑|遭罪|糟心|恶心|不堪入目|很坑|最坑|这操作|新坑|避坑|不爽")
+    _XHS_HARD = re.compile(r"\d+元|\d+万|\d+块|\d+%|12315|12345|报警|举报|起诉|投诉|卫健委|税务|中毒|吃出|异物|苍蝇|虫子|丢件|关店|闭店|失联|停工|烂尾|押金不退|不退押金|强扣|拖欠|欠薪|被指|伪造|违规|商改住|无证|拍照车牌|不送电|退款|退费|维权")
+
     def _is_low_quality(s, real):
         if real != "小红书":
             return False
-        text = str(s.get("title") or "") + " " + str(s.get("summary") or "")
-        has_number = bool(re.search(r"\d", text))
-        has_measure = bool(re.search(r"元|块|万|折|%|小时|天|月|年", text))
-        has_object = bool(re.search(r"小区|楼盘|公司|路|店|广场|医院|学校|停车场|地铁|区", text))
-        return not (has_number or has_measure or has_object)
+        title = str(s.get("title") or "")
+        summary = str(s.get("summary") or "")
+        if _XHS_GUIDE.search(title):
+            return True
+        if _XHS_EMOTION.search(title) and not _XHS_HARD.search(summary):
+            return True
+        return False
 
     social_rows = []
     dropped_nonsocial = dropped_dup = dropped_hollow = dropped_lowq = 0
