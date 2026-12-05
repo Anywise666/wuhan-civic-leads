@@ -16,6 +16,9 @@
     python3 工具/搜小红书.py           # 从 20 组词池轮换取 6 组 Messages 搜索
     python3 工具/搜小红书.py --fallback-only   # 只跑 360
 轮换状态存 数据/.xhs_query_state.json（不入 git）；连续 2 期 0 新增自动跳批。
+源头质量：脚本按标题先滤非线索（工具/线索质量.py 的 title_skipped），归集 agent 按
+规则/采集规则.md 四之二 再判定摘要是否合格（无具体对象+损害+事实就不写入 jsonl），
+看板端同源模块 线索质量.is_bad 兜底；三处规则同一来源。
 """
 import gzip
 import json
@@ -31,6 +34,16 @@ SOCIAL = BASE / "数据" / "社媒发现.jsonl"
 ENV = Path("/etc/wuhan-leads.env")
 XHS = re.compile(r'https?://(?:www\.)?xiaohongshu\.com/(?:explore|discovery/item)/[A-Za-z0-9]+')
 COMPLAINT = re.compile(r"投诉|维权|退费|退款|欠薪|讨薪|扰民|物业|延期|交房|避坑|避雷|举报|违建|停工|烂尾|停水|漏水|噪音")
+# 源头质量过滤（2026-12-05）：脚本只拿到 title，先按标题剔明显的非线索类型；
+# 摘要级判定（空壳/套话）由归集 agent 按 规则/采集规则.md 四之二、部署/任务.txt 第5条执行。
+# 看板端与历史清理调用同一 工具/线索质量.py，三处同源，避免垃圾进 jsonl。
+sys.path.insert(0, str(BASE / "工具"))
+import 线索质量 as xquality
+
+
+def title_ok(title: str) -> bool:
+    """标题级源头过滤：非线索标题直接跳过（从宽，只拦明显类型）。"""
+    return not xquality.title_skipped(title)
 # 大词池轮换（2026-12-03）：旧版固定 2 组词衰减到 0 新增；实测多维主题词每组能拿 7-10 条新链接。
 # 每期从词池按顺序取 QUERIES_PER_RUN 组，cursor 记录位置；连续 2 期 0 新增则强制跳一批（A+C 策略）。
 QUERIES = [
@@ -173,6 +186,7 @@ def main() -> int:
         found = fallback_360()
 
     kept = []
+    skipped_title = 0
     for it in found:
         m = XHS.search(it.get("url") or "")
         if not m:
@@ -184,13 +198,16 @@ def main() -> int:
         blob = f"{title} {url}"
         if title and "武汉" not in blob:
             continue
-        seen.add(url)
+        seen.add(url)  # 无论是否过滤都记 seen，避免下一轮换词后又被抓回来
+        if not title_ok(title):
+            skipped_title += 1
+            continue
         kept.append((url, title or "（无标题）"))
 
     zero = 0 if kept else int(state.get("zero", 0)) + 1
     save_state(new_cursor, zero)
     print(f"# 调用 {len(used)} 次 Messages 搜索 {json.dumps(used, ensure_ascii=False) if used else ''}")
-    print(f"# 小红书链接 {len(kept)} 条（已去重、已排除社媒发现.jsonl 已有）")
+    print(f"# 小红书链接 {len(kept)} 条（已去重、排除已有、源头过滤非线索标题 {skipped_title} 条）")
     print(f"# 查询轮换状态 cursor={new_cursor} consecutive_zero={zero}")
     for url, title in kept:
         print(f"{url}\t{title}")

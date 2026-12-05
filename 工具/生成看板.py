@@ -12,6 +12,10 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+# 小红书质量过滤共享模块（源头脚本/历史清理/看板三处同源）
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import 线索质量 as xquality
+
 BASE = Path(__file__).resolve().parent.parent
 LEDGER = BASE / "数据" / "线索台账.jsonl"
 OUT = BASE / "看板" / "index.html"
@@ -833,54 +837,16 @@ def main() -> int:
         if x.get("title"):
             ledger_titles.add(re.sub(r"\s+", "", str(x["title"])))
 
-    # 小红书 360 兜底检索只给"搜索摘要…未核验"空壳，无真实诉求，占位数且误导。
-    # 判定：摘要是搜索摘要套话、或标题是榜单/汇总噪声——只过滤小红书（其他平台摘要质量稳定）。
-    def _is_hollow(s, real):
+    # 小红书质量过滤：统一调用共享模块 工具/线索质量.py（源头脚本、历史清理、看板三处同源）。
+    # 规则详见该模块；只作用于小红书，其他平台不动。
+    def _xhs_bad(s, real):
         if real != "小红书":
             return False
-        title = str(s.get("title") or "")
-        summary = str(s.get("summary") or "")
-        if re.search(r"榜单|今日榜单|汇总|合集|排行榜", title):
-            return True
-        if re.search(r"搜索摘要|仅为.{0,12}标题|内容仅为搜索摘要|仅作线索标现", summary) and len(summary) < 60:
-            return True
-        return False
+        return xquality.is_bad(s.get("title"), s.get("summary"))
 
-    # 小红书质量门槛（2026-12-05 收紧）：词池轮换后混入大量"避雷/攻略"标题党。
-    # 规则：① 标题是科普/攻略/清单/榜单（律师法律/攻略/指南/必看/N招/留心/经验/清单/有用吗…）→ 剔除；
-    #       ② 标题是情绪吐槽（避雷/离谱/坑/吐槽/遇雷/血泪/遭罪/糟心/避坑…）且摘要无"硬证据"→ 剔除。
-    # 硬证据 = 金额数字 或 官方/法律行动（12315/12345/报警/举报/投诉/卫健委/税务）
-    #          或 具体损害事实（中毒/吃出异物/丢件/关店失联/停工/欠薪/退款/商改住/被指…）。
-    # 用户明确：有具体名但只用"避雷"措辞、无硬细节的也算无效。只作用于小红书。
-    _XHS_GUIDE = re.compile(r"攻略|指南|必看|清单|律师|法律|颁布|\d+招|劝大家|留心|注意细节|经验|心得|干货|教程|必读|有用吗|今日榜单|汇总|上了武汉城市留言板")
-    _XHS_EMOTION = re.compile(r"避雷|离谱|真坑|太坑|坑人|吐槽|遇雷|遇坑|血泪|一言难尽|只坑|遭罪|糟心|恶心|不堪入目|很坑|最坑|这操作|新坑|避坑|不爽")
-    _XHS_HARD = re.compile(r"\d+元|\d+万|\d+块|\d+%|12315|12345|报警|举报|起诉|投诉|卫健委|税务|中毒|吃出|异物|苍蝇|虫子|丢件|关店|闭店|失联|停工|烂尾|押金不退|不退押金|强扣|拖欠|欠薪|被指|伪造|违规|商改住|无证|拍照车牌|不送电|退款|退费|维权|死亡|致死")
-    # 空壳：标题像诉求但摘要明确说没内容/未点名/细节未核验。
-    _XHS_EMPTY = re.compile(r"未点名|正文细节未核验|具体诉求未核验|具体情形未核验|具体事项未核实|具体门店.{0,8}未核验|细节未核验|内容未核实")
-    # 非诉求帖：新闻资讯（有救了/终于交付）、生活社交（想练/姐妹们/求推荐）、泛提醒（买房警惕/险些被骗）。
-    _XHS_NONLEAD = re.compile(r"有救了|终于交付|想练|姐妹们|求推荐|找搭子|险些被骗|买房警惕|警惕[:：]")
-    # 纯猜测（尚无事实）：很可能要|怀疑…跑路|疑似要。
-    _XHS_GUESS = re.compile(r"很可能要|疑似要|怀疑.{0,8}跑路")
-
-    def _is_low_quality(s, real):
-        if real != "小红书":
-            return False
-        title = str(s.get("title") or "")
-        summary = str(s.get("summary") or "")
-        if _XHS_GUIDE.search(title):
-            return True
-        if _XHS_EMOTION.search(title) and not _XHS_HARD.search(summary):
-            return True
-        if _XHS_EMPTY.search(summary):
-            return True
-        if _XHS_NONLEAD.search(title):
-            return True
-        if _XHS_GUESS.search(title):
-            return True
-        return False
 
     social_rows = []
-    dropped_nonsocial = dropped_dup = dropped_hollow = dropped_lowq = 0
+    dropped_nonsocial = dropped_dup = dropped_lowq = 0
     for s in social_raw:
         real = _social_platform(s.get("url"))
         if not real:
@@ -889,16 +855,13 @@ def main() -> int:
         if _norm_url(s.get("url")) in ledger_urls or re.sub(r"\s+", "", str(s.get("title") or "")) in ledger_titles:
             dropped_dup += 1
             continue
-        if _is_hollow(s, real):
-            dropped_hollow += 1
-            continue
-        if _is_low_quality(s, real):
+        if _xhs_bad(s, real):
             dropped_lowq += 1
             continue
         s = dict(s)
         s["platform"] = real  # 用 URL 判定的真实平台覆盖采集标记
         social_rows.append(s)
-    print(f"社媒清洗：原始 {len(social_raw)} 条，剔除非社媒 {dropped_nonsocial} 条，剔除与台账重复 {dropped_dup} 条，剔除小红书空壳 {dropped_hollow} 条，剔除小红书低质 {dropped_lowq} 条，保留 {len(social_rows)} 条")
+    print(f"社媒清洗：原始 {len(social_raw)} 条，剔除非社媒 {dropped_nonsocial} 条，剔除与台账重复 {dropped_dup} 条，剔除小红书非线索 {dropped_lowq} 条，保留 {len(social_rows)} 条")
 
     display_rows, cap_note = cap_rows(rows)
 
