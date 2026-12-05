@@ -18,3 +18,22 @@
 {"at":"2026-12-04T16:05:31.523Z","session":"session-5e74347b-8737-40c2-8074-c91fd3981de9","start":"2026-12-04T16:02:04.221Z","turns":1,"total":60,"web_search":4,"search_queries":14,"xhs_links":26,"xhs_msg_tokens_in":37541,"xhs_msg_tokens_out":2259,"web_fetch":26,"read":6,"bash":20,"other":4,"search_cost_cny":0.07,"xhs_cost_cny":0.093,"total_cost_cny":0.163}
 {"at":"2026-12-04T22:07:46.899Z","session":"session-650f3705-6d1e-45c9-b73a-2292bdd8e7a1","start":"2026-12-04T22:02:04.175Z","turns":1,"total":72,"web_search":5,"search_queries":14,"xhs_links":22,"xhs_msg_tokens_in":29098,"xhs_msg_tokens_out":2248,"web_fetch":24,"read":7,"bash":27,"other":9,"search_cost_cny":0.07,"xhs_cost_cny":0.076,"total_cost_cny":0.146}
 {"at":"2026-12-05T04:08:40.918Z","session":"session-84382f19-d25b-4880-8d93-34ff070f56ad","start":"2026-12-05T04:00:06.427Z","turns":1,"total":97,"web_search":15,"search_queries":15,"xhs_links":24,"xhs_msg_tokens_in":35349,"xhs_msg_tokens_out":2252,"web_fetch":20,"read":6,"bash":54,"other":2,"search_cost_cny":0.075,"xhs_cost_cny":0.089,"total_cost_cny":0.164}
+{"at":"2026-12-05T18:03:00+08:00","run":"2026-12-05_1802","tool":"web_fetch","channel":"待核验补录","query":"5条待核URL逐条核验","quota":false}
+{"at":"2026-12-05T18:10:00+08:00","run":"2026-12-05_1802","tool":"web_fetch","channel":"官方(市政府/教育局/住更局)","query":"lxgs首页+index_1+index_2+jyj+zgj 列表页直取","quota":false}
+{"at":"2026-12-05T18:10:00+08:00","run":"2026-12-05_1802","tool":"script","channel":"留言板","query":"python3 工具/留言板最新.py 最新20条","quota":false}
+{"at":"2026-12-05T18:10:00+08:00","run":"2026-12-05_1802","tool":"web_search","channel":"留言板","query":"site:liuyan.cjn.cn 武汉 4124890 OR 4124772 OR 4124765 OR 4124766 OR 4124891 回复","quota":true}
+{"at":"2026-12-05T18:15:00+08:00","run":"2026-12-05_1802","tool":"web_search","channel":"涉企","query":"武汉 企业 补贴 未兑现 账款 拖欠 投诉 2026年12月","quota":true}
+{"at":"2026-12-05T18:15:00+08:00","run":"2026-12-05_1802","tool":"web_search","channel":"涉企","query":"武汉 审批 拖延 招商承诺未落实 企业 欠薪 投诉 2026年12月","quota":true}
+{"at":"2026-12-05T18:15:00+08:00","run":"2026-12-05_1802","tool":"web_search","channel":"黑猫/消保","query":"黑猫投诉 武汉 2026年12月 退款 投诉 site:tousu.sina.com.cn","quota":true}
+{"at":"2026-12-05T18:15:00+08:00","run":"2026-12-05_1802","tool":"web_search","channel":"媒体监督","query":"武汉 12345 多次投诉 久拖未决 办结不满意 2026年12月 荆楚网 OR 极目新闻 OR 大武汉 OR 接诉即办","quota":true}
+{"at":"2026-12-05T18:15:00+08:00","run":"2026-12-05_1802","tool":"web_search","channel":"黑猫/消保","query":"武汉 消保委 投诉 2026年12月 预付卡 退费 未解决 site:xfb315.com OR site:hb315.org.cn","quota":true}
+{"at":"2026-12-05T18:20:00+08:00","run":"2026-12-05_1802","tool":"script","channel":"社媒-小红书","query":"python3 工具/搜小红书.py（6组Messages站外检索+360未启用）","quota":false}
+{"at":"2026-12-05T18:20:00+08:00","run":"2026-12-05_1802","tool":"web_search","channel":"社媒-微博","query":"site:weibo.com 武汉 投诉 欠薪 退费 避雷 维权","quota":true}
+{"at":"2026-12-05T18:20:00+08:00","run":"2026-12-05_1802","tool":"web_search","query":"site:weibo.com 武汉 物业 爆料 业主 不作为 退款","channel":"社媒-微博","quota":true}
+{"at":"2026-12-05T18:20:00+08:00","run":"2026-12-05_1802","tool":"web_search","query":"site:weibo.com 武汉 延期交房 违建 噪音 维权 2026","channel":"社媒-微博","quota":true}
+{"at":"2026-12-05T18:20:00+08:00","run":"2026-12-05_1802","tool":"web_search","query":"site:weibo.com 武汉 门店 闭店 会员 退费 失联 2026","channel":"社媒-微博","quota":true}
+{"at":"2026-12-05T18:20:00+08:00","run":"2026-12-05_1802","tool":"web_search","query":"site:douyin.com 武汉 投诉 维权 退费 2026","channel":"社媒-抖音","quota":true}
+{"at":"2026-12-05T18:20:00+08:00","run":"2026-12-05_1802","tool":"web_search","query":"site:douyin.com 武汉 欠薪 押金 延期交房 违建 噪音 避雷","channel":"社媒-抖音","quota":true}
+{"at":"2026-12-05T18:20:00+08:00","run":"2026-12-05_1802","tool":"web_search","query":"site:douyin.com 武汉 2026年12月 店 关门 老板 跑路 业主 投诉","channel":"社媒-抖音","quota":true}
+{"at":"2026-12-05T18:20:00+08:00","run":"2026-12-05_1802","tool":"web_search","query":"site:douyin.com 武汉 商家 不退 退款 2026年12月","channel":"社媒-抖音","quota":true}
+{"at":"2026-12-05T10:09:28.167Z","session":"session-7c70d1fd-0a01-4dbd-8365-6a97e7410c4b","start":"2026-12-05T10:01:43.418Z","turns":1,"total":93,"web_search":14,"search_queries":14,"xhs_links":23,"xhs_msg_tokens_in":39162,"xhs_msg_tokens_out":2234,"web_fetch":17,"read":9,"bash":44,"other":9,"search_cost_cny":0.07,"xhs_cost_cny":0.096,"total_cost_cny":0.166}
