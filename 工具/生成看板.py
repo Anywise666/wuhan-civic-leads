@@ -562,9 +562,15 @@ function render(){
   updateNav();
 }
 
+// 原文链接优先取详情页 source_url；channel_url 常是主站首页（如 liuyan.cjn.cn/），只在 source_url 缺失/也是主站时兜底
+function pickDetailUrl(x){
+  const isHome = u => !u || /^https?:\/\/[^/]+\/?(?:index\.(?:html?|shtml|php|aspx))?(?:\?|$)/i.test(u);
+  const src = x.source_url || "", ch = x.channel_url || "";
+  return (!isHome(src) ? src : (!isHome(ch) ? ch : (src || ch)));
+}
 function openDetail(i){
   const x=sorted[i]; if(!x) return;
-  const link = x.channel_url || x.source_url || "";
+  const link = pickDetailUrl(x);
   detail.innerHTML = `
     <div class="meta">${esc(x.id)} · ${esc(x.category)} · ${hasPostTime(x)? "留言时间 "+esc(fmtDate(x.post_time)) : "页面发布日期 "+esc(fmtDate(pageTimeOf(x)))}</div>
     <h2>${esc(x.title)}</h2>

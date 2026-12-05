@@ -98,6 +98,11 @@ def check_ledger():
             err("url", f"{rid} 原文链接不是 http(s)：{url}")
         elif url and not any(host_of(url) == d or host_of(url).endswith("." + d) for d in ALLOWED_DOMAINS):
             warn("domain", f"{rid} 来源域名不在白名单：{host_of(url)}")
+        # 主站首页链接无法溯源到本条诉求（2026-12-05 发现 41 条）——W 级提醒，不阻断
+        for _k in ("source_url", "channel_url"):
+            _u = str(r.get(_k) or "").strip()
+            if _u and re.match(r"https?://[^/]+/?(?:index\.(?:html?|shtml|php|aspx))?(?:\?|$)", _u, re.I):
+                warn("homepage-url", f"{rid} {_k} 是主站首页，无法溯源到本条：{_u[:50]}")
         title = str(r.get("title") or "")
         if BLACKLIST.search(title):
             err("blacklist", f"{rid} 标题命中工作文书黑名单：{title[:40]}")
