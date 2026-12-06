@@ -97,3 +97,22 @@
 {"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "script", "query": "python3 工具/留言板最新.py", "channel": "免费-留言板", "quota": false}
 {"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "script", "query": "python3 工具/搜小红书.py", "channel": "免费-小红书", "quota": false}
 {"at":"2026-12-06T10:07:42.935Z","session":"session-77f9af68-d1f0-4110-bbca-7712ad9841aa","start":"2026-12-06T10:03:04.314Z","turns":1,"total":67,"web_search":6,"search_queries":18,"xhs_links":16,"xhs_msg_tokens_in":40817,"xhs_msg_tokens_out":2261,"web_fetch":20,"read":9,"bash":26,"other":6,"search_cost_cny":0.09,"xhs_cost_cny":0.1,"total_cost_cny":0.19}
+{"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "web_search", "query": "武汉 企业 补贴 未兑现 账款 拖欠 投诉 2026年12月", "channel": "涉企-1", "quota": true}
+{"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "web_search", "query": "武汉 审批 拖延 招商承诺 未落实 欠薪 企业 投诉 2026年12月", "channel": "涉企-2", "quota": true}
+{"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "web_search", "query": "site:tousu.sina.com.cn 武汉 投诉 退款 2026年12月", "channel": "黑猫/消保-1", "quota": true}
+{"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "web_search", "query": "site:xfb315.com 武汉 投诉 处理中 2026", "channel": "黑猫/消保-2", "quota": true}
+{"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "web_search", "query": "武汉 12345 多次投诉 办结不满意 久拖未决 接诉即办 2026年12月", "channel": "媒体-1", "quota": true}
+{"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "web_search", "query": "武汉 接诉即办 投诉 未解决 2026年12月 长江日报 极目新闻", "channel": "媒体-2", "quota": true}
+{"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "web_search", "query": "site:liuyan.cjn.cn 武汉 投诉 处理中 再次投诉 2026年12月", "channel": "留言板-1", "quota": true}
+{"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "web_search", "query": "site:weibo.com 武汉 投诉 避雷 退费 维权 2026年12月", "channel": "社媒-微博-1", "quota": true}
+{"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "web_search", "query": "site:weibo.com 武汉 物业 欠薪 延期交房 违建 曝光 2026年12月", "channel": "社媒-微博-2", "quota": true}
+{"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "web_search", "query": "site:weibo.com 武汉 噪音 预付卡 学区 投诉 2026年12月", "channel": "社媒-微博-3", "quota": true}
+{"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "web_search", "query": "site:weibo.com 武汉 商家 押金 不退 投诉 2026年12月", "channel": "社媒-微博-4", "quota": true}
+{"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "web_search", "query": "site:douyin.com 武汉 投诉 维权 退费 2026年12月", "channel": "社媒-抖音-1", "quota": true}
+{"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "web_search", "query": "site:douyin.com 武汉 延期交房 违建 噪音 2026年12月", "channel": "社媒-抖音-2", "quota": true}
+{"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "web_search", "query": "site:douyin.com 武汉 欠薪 预付卡 避雷 2026年12月", "channel": "社媒-抖音-3", "quota": true}
+{"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "web_search", "query": "site:douyin.com 武汉 物业 学区 业主 投诉 2026年12月", "channel": "社媒-抖音-4", "quota": true}
+{"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "web_fetch", "query": "待核验补录5条+政府来信公示3页+教育局/住更局列表5页+黑猫详情1页", "channel": "免费复核", "quota": false}
+{"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "script", "query": "python3 工具/留言板最新.py --json", "channel": "免费-留言板", "quota": false}
+{"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "script", "query": "python3 工具/搜小红书.py", "channel": "免费-小红书", "quota": false}
+{"at":"2026-12-06T16:06:59.342Z","session":"session-4d21042d-6c2a-439a-87f8-4a762f27228e","start":"2026-12-06T16:03:04.207Z","turns":1,"total":47,"web_search":3,"search_queries":15,"xhs_links":15,"xhs_msg_tokens_in":33133,"xhs_msg_tokens_out":2280,"web_fetch":11,"read":7,"bash":21,"other":5,"search_cost_cny":0.075,"xhs_cost_cny":0.085,"total_cost_cny":0.16}
