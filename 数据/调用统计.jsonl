@@ -75,3 +75,25 @@
 {"at": "2026-12-06T06:03:00+08:00", "run": "2026-12-06_0603", "tool": "web_search", "query": "site:douyin.com 武汉 噪音 违建 扰民 投诉 视频 12月", "channel": "社媒-抖音-4", "quota": true}
 {"at":"2026-12-05T22:08:22.945Z","session":"session-e05d1791-c471-40b7-a7a8-47c7f186d91a","start":"2026-12-05T22:03:44.548Z","turns":1,"total":58,"web_search":6,"search_queries":15,"xhs_links":5,"xhs_msg_tokens_in":24332,"xhs_msg_tokens_out":2225,"web_fetch":14,"read":10,"bash":17,"other":11,"search_cost_cny":0.075,"xhs_cost_cny":0.066,"total_cost_cny":0.141}
 {"at":"2026-12-06T04:07:23.660Z","session":"session-e04617bd-9046-4216-87b5-e186500a1348","start":"2026-12-06T04:02:06.456Z","turns":1,"total":63,"web_search":8,"search_queries":15,"xhs_links":17,"xhs_msg_tokens_in":38978,"xhs_msg_tokens_out":2237,"web_fetch":18,"read":6,"bash":27,"other":4,"search_cost_cny":0.075,"xhs_cost_cny":0.096,"total_cost_cny":0.171}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_search", "query": "武汉 企业 补贴 未兑现 账款 拖欠 投诉 2026年12月", "channel": "涉企-1", "quota": true}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_search", "query": "武汉 审批 拖延 招商承诺 未落实 企业 欠薪 投诉 2026年12月", "channel": "涉企-2", "quota": true}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_search", "query": "site:liuyan.cjn.cn 武汉 投诉 办理中 2026年12月", "channel": "留言板-1", "quota": true}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_search", "query": "site:tousu.sina.com.cn 武汉 投诉 退款 未解决 2026年12月", "channel": "黑猫-1", "quota": true}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_search", "query": "site:xfb315.com 武汉 投诉 预付卡 退费 2026年12月", "channel": "消保-2", "quota": true}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_search", "query": "武汉 12345 多次投诉 未解决 办结不满意 接诉即办 2026年12月", "channel": "媒体-1", "quota": true}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_search", "query": "武汉 市民热线 久拖未决 报道 2026年12月 荆楚网 湖北日报 大武汉", "channel": "媒体-2", "quota": true}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_search", "query": "site:weibo.com 武汉 投诉 物业 退费 2026年12月", "channel": "社媒-微博-1", "quota": true}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_search", "query": "site:weibo.com 武汉 欠薪 维权 爆料 2026年12月", "channel": "社媒-微博-2", "quota": true}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_search", "query": "site:weibo.com 武汉 延期交房 违建 噪音 2026年12月", "channel": "社媒-微博-3", "quota": true}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_search", "query": "site:weibo.com 武汉 预付卡 学区 避雷 2026年12月", "channel": "社媒-微博-4", "quota": true}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_search", "query": "site:douyin.com 武汉 投诉 维权 退费 2026年12月", "channel": "社媒-抖音-1", "quota": true}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_search", "query": "site:douyin.com 武汉 欠薪 讨薪 曝光 2026年12月", "channel": "社媒-抖音-2", "quota": true}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_search", "query": "site:douyin.com 武汉 延期交房 违建 噪音扰民 2026年12月", "channel": "社媒-抖音-3", "quota": true}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_search", "query": "site:douyin.com 武汉 预付卡 避雷 物业费 2026年12月", "channel": "社媒-抖音-4", "quota": true}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_search", "query": "site:weibo.com 武汉 商家 不退费 投诉 曝光", "channel": "社媒-微博-5(超配额)", "quota": false}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_search", "query": "site:douyin.com 武汉 业主 开发商 维权 停工 退款", "channel": "社媒-抖音-5(超配额)", "quota": false}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_search", "query": "site:weibo.com 武汉 房东 押金 不退 投诉", "channel": "社媒-微博-6(超配额)", "quota": false}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "web_fetch", "query": "待核验补录5条+官方列表5页+详情页5页+留言板/消保4页", "channel": "免费复核", "quota": false}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "script", "query": "python3 工具/留言板最新.py", "channel": "免费-留言板", "quota": false}
+{"at": "2026-12-06T18:00:00+08:00", "run": "2026-12-06_1800", "tool": "script", "query": "python3 工具/搜小红书.py", "channel": "免费-小红书", "quota": false}
+{"at":"2026-12-06T10:07:42.935Z","session":"session-77f9af68-d1f0-4110-bbca-7712ad9841aa","start":"2026-12-06T10:03:04.314Z","turns":1,"total":67,"web_search":6,"search_queries":18,"xhs_links":16,"xhs_msg_tokens_in":40817,"xhs_msg_tokens_out":2261,"web_fetch":20,"read":9,"bash":26,"other":6,"search_cost_cny":0.09,"xhs_cost_cny":0.1,"total_cost_cny":0.19}
