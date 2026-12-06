@@ -116,3 +116,8 @@
 {"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "script", "query": "python3 工具/留言板最新.py --json", "channel": "免费-留言板", "quota": false}
 {"at": "2026-12-07T00:03:00+08:00", "run": "2026-12-07_0003", "tool": "script", "query": "python3 工具/搜小红书.py", "channel": "免费-小红书", "quota": false}
 {"at":"2026-12-06T16:06:59.342Z","session":"session-4d21042d-6c2a-439a-87f8-4a762f27228e","start":"2026-12-06T16:03:04.207Z","turns":1,"total":47,"web_search":3,"search_queries":15,"xhs_links":15,"xhs_msg_tokens_in":33133,"xhs_msg_tokens_out":2280,"web_fetch":11,"read":7,"bash":21,"other":5,"search_cost_cny":0.075,"xhs_cost_cny":0.085,"total_cost_cny":0.16}
+{"at": "2026-12-07T06:03:00+08:00", "run": "2026-12-07_0603", "tool": "web_fetch", "query": "待核验补录5条+官方列表5页+官网详情5页+黑猫详情4页+留言板详情接口3次+XHS页面6次", "channel": "免费复核", "quota": false}
+{"at": "2026-12-07T06:03:00+08:00", "run": "2026-12-07_0603", "tool": "web_search", "query": "涉企2（补贴账款/审批招商欠薪）+黑猫消保2+媒体监督2+微博4+抖音4", "channel": "配额检索", "quota": true}
+{"at": "2026-12-07T06:03:00+08:00", "run": "2026-12-07_0603", "tool": "script", "query": "python3 工具/留言板最新.py", "channel": "免费-留言板", "quota": false}
+{"at": "2026-12-07T06:03:00+08:00", "run": "2026-12-07_0603", "tool": "script", "query": "python3 工具/搜小红书.py", "channel": "免费-小红书", "quota": false}
+{"at":"2026-12-06T22:08:40.165Z","session":"session-26aaaa9a-959b-446c-8eb6-7a97a7fc4e81","start":"2026-12-06T22:01:43.503Z","turns":1,"total":85,"web_search":5,"search_queries":14,"xhs_links":20,"xhs_msg_tokens_in":36976,"xhs_msg_tokens_out":2287,"web_fetch":23,"read":8,"bash":43,"other":6,"search_cost_cny":0.07,"xhs_cost_cny":0.092,"total_cost_cny":0.162}
