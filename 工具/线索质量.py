@@ -9,6 +9,20 @@
 判定一条"有效社媒线索" = 具名对象 + 具体损害/争议 + 可复述的事实摘要（三缺一即剔除）。
 """
 import re
+from pathlib import Path
+
+# 已判定无效、被剔除过的小红书 URL 黑名单（2026-12-06：13 条旧垃圾换标题后重现，故加硬拦截）
+# 文件由 工具/清理历史小红书.py 生成维护，位于 数据/.xhs_剔除链接.txt（入 git，随仓库同步到服务器）。
+_BLACKLIST_FILE = Path(__file__).resolve().parent.parent / "数据" / ".xhs_剔除链接.txt"
+
+
+def load_blacklist() -> set:
+    """读取已剔除 URL 黑名单；文件不存在返回空集。"""
+    try:
+        return {l.strip() for l in _BLACKLIST_FILE.read_text(encoding="utf-8").splitlines() if l.strip()}
+    except Exception:
+        return set()
+
 
 # ① 科普/攻略/清单/榜单标题——非诉求
 GUIDE = re.compile(r"攻略|指南|必看|清单|律师|法律|颁布|\d+招|劝大家|留心|注意细节|经验|心得|干货|教程|必读|有用吗|今日榜单|汇总|上了武汉城市留言板")
@@ -19,17 +33,22 @@ HARD = re.compile(r"\d+元|\d+万|\d+块|\d+%|12315|12345|报警|举报|起诉|�
 # 强硬证据：用于空壳豁免。"退费/维权/投诉"这类诉求类型词不算——它们本身不等于具体事实。
 HARD_STRONG = re.compile(r"\d+元|\d+万|\d+块|\d+%|12315|12345|报警|举报|起诉|卫健委|税务|中毒|吃出|异物|苍蝇|虫子|丢件|关店|闭店|失联|强扣|伪造|商改住|无证|拍照车牌|不送电|施工|瓷砖|扯皮|推诿|恶意找茬|停工|烂尾|拖欠|欠薪|押金|死亡|致死")
 # ③ 空壳摘要——只能写套话，给不出具体事实
-EMPTY = re.compile(r"搜索摘要|仅为.{0,12}标题|内容仅为搜索摘要|仅作线索标现|未点名|正文细节未核验|具体诉求未核验|具体情形未核验|具体事项未核实|具体门店.{0,8}未核验|细节未核验|内容未核实")
+EMPTY = re.compile(r"搜索摘要|仅为.{0,12}标题|内容仅为搜索摘要|仅作线索标现|未点名|正文细节未核验|具体诉求未核验|具体情形未核验|具体事项未核实|具体门店.{0,8}未核验|细节未核验|内容未核实|未披露|未披[露示]|细节未披|内容细节|具体.{0,10}未披露|经过未披露|经过未提|未说明具体|细节不详|内容不详")
 # ④ 非诉求帖：新闻资讯 / 生活社交 / 泛提醒
 NONLEAD = re.compile(r"有救了|终于交付|想练|姐妹们|求推荐|找搭子|险些被骗|买房警惕|警惕[:：]")
 # ⑤ 纯猜测
 GUESS = re.compile(r"很可能要|疑似要|怀疑.{0,8}跑路")
 
 
-def is_bad(title: str, summary: str = "") -> bool:
-    """返回 True 表示该条应剔除（非线索/空壳/低质）。仅用于小红书。"""
+def is_bad(title: str, summary: str = "", url: str = "") -> bool:
+    """返回 True 表示该条应剔除（非线索/空壳/低质/黑名单重现）。仅用于小红书。
+
+    url 命中黑名单（已判定无效、被剔除过的链接）直接剔——防止换标题措辞后重现。
+    """
     title = str(title or "")
     summary = str(summary or "")
+    if url and url.split("#")[0] in load_blacklist():
+        return True
     if GUIDE.search(title):
         return True
     if EMOTION.search(title) and not HARD.search(summary):

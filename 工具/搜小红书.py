@@ -168,6 +168,7 @@ def fallback_360() -> list:
 def main() -> int:
     key = api_key()
     seen = known_urls()
+    blacklist = xquality.load_blacklist()
     state = load_state()
     queries, new_cursor = pick_queries(state)
     found, used = [], []
@@ -199,6 +200,9 @@ def main() -> int:
         if title and "武汉" not in blob:
             continue
         seen.add(url)  # 无论是否过滤都记 seen，避免下一轮换词后又被抓回来
+        if url in blacklist:
+            skipped_title += 1  # 已判定无效、被剔除过的链接，换标题也不许重现
+            continue
         if not title_ok(title):
             skipped_title += 1
             continue
@@ -207,7 +211,7 @@ def main() -> int:
     zero = 0 if kept else int(state.get("zero", 0)) + 1
     save_state(new_cursor, zero)
     print(f"# 调用 {len(used)} 次 Messages 搜索 {json.dumps(used, ensure_ascii=False) if used else ''}")
-    print(f"# 小红书链接 {len(kept)} 条（已去重、排除已有、源头过滤非线索标题 {skipped_title} 条）")
+    print(f"# 小红书链接 {len(kept)} 条（已去重、排除已有、源头过滤非线索标题/黑名单重现 {skipped_title} 条）")
     print(f"# 查询轮换状态 cursor={new_cursor} consecutive_zero={zero}")
     for url, title in kept:
         print(f"{url}\t{title}")

@@ -848,7 +848,7 @@ def main() -> int:
     def _xhs_bad(s, real):
         if real != "小红书":
             return False
-        return xquality.is_bad(s.get("title"), s.get("summary"))
+        return xquality.is_bad(s.get("title"), s.get("summary"), s.get("url"))
 
 
     social_rows = []

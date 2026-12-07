@@ -19,6 +19,9 @@ BASE = Path(__file__).resolve().parent.parent
 LEDGER = BASE / "数据" / "线索台账.jsonl"
 SOCIAL = BASE / "数据" / "社媒发现.jsonl"
 REPORTS = BASE / "报告"
+# 已剔除小红书 URL 黑名单（换标题重现检测）——W 级警告，不阻断 validate
+_BL = BASE / "数据" / ".xhs_剔除链接.txt"
+XHS_BLACKLIST = {l.strip() for l in _BL.read_text(encoding="utf-8").splitlines() if l.strip()} if _BL.exists() else set()
 
 ALLOWED_STATUS = {"未办结", "处理中", "未处理", "已回复未办结", "办结不满意", "已回复"}
 ALLOWED_LEVEL = {"A", "B", "C"}
@@ -149,6 +152,8 @@ def check_social():
         url = str(r.get("url") or "")
         if not url.startswith("http"):
             err("social-url", f"{rid} 缺少原帖链接")
+        if r.get("platform") == "小红书" and url.split("#")[0] in XHS_BLACKLIST:
+            warn("social-blacklist", f"{rid} 命中已剔除 URL 黑名单（换标题重现）：{url[:60]}")
         if len(str(r.get("summary") or "")) > 160:
             warn("social-summary", f"{rid} 摘要偏长（>{160} 字）")
         found = str(r.get("found_at") or "")

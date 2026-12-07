@@ -24,7 +24,7 @@ def main() -> int:
     rows = [json.loads(l) for l in SOCIAL.read_text(encoding="utf-8").splitlines() if l.strip()]
     keep, drop = [], []
     for r in rows:
-        if r.get("platform") == "小红书" and xquality.is_bad(r.get("title"), r.get("summary")):
+        if r.get("platform") == "小红书" and xquality.is_bad(r.get("title"), r.get("summary"), r.get("url")):
             drop.append(r)
         else:
             keep.append(r)
@@ -40,9 +40,16 @@ def main() -> int:
         return 0
     bak = SOCIAL.with_name(SOCIAL.name + ".bak-" + datetime.now().strftime("%Y%m%d-%H%M"))
     bak.write_text(SOCIAL.read_text(encoding="utf-8"), encoding="utf-8")
+    # 本次删除的 URL 追加进黑名单，防止换标题后重现
+    bl_file = BASE / "数据" / ".xhs_剔除链接.txt"
+    bl = xquality.load_blacklist()
+    new_urls = sorted({str(r.get("url") or "").split("#")[0] for r in drop if r.get("url")} - bl)
+    if new_urls:
+        bl |= set(new_urls)
+        bl_file.write_text("\n".join(sorted(bl)) + "\n", encoding="utf-8")
     SOCIAL.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in keep) + "\n", encoding="utf-8")
     print(f"已备份 -> {bak.name}")
-    print(f"已清理 {xhs_drop} 条小红书非线索；剩余 {len(keep)} 条")
+    print(f"已清理 {xhs_drop} 条小红书非线索；黑名单新增 {len(new_urls)} 条；剩余 {len(keep)} 条")
     return 0
 
 
