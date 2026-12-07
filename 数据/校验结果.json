@@ -1,7 +1,7 @@
 {
-  "ledger": 420,
-  "social": 224,
-  "reports": 50,
+  "ledger": 422,
+  "social": 228,
+  "reports": 51,
   "errors": [],
   "warnings": [
     {
@@ -43,6 +43,10 @@
     {
       "code": "domain",
       "msg": "WH-20261205-029 来源域名不在白名单：news.qq.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261208-001 来源域名不在白名单：www.toutiao.com"
     },
     {
       "code": "report-template",
