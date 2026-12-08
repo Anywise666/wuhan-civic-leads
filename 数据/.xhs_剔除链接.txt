@@ -15,6 +15,7 @@ https://www.xiaohongshu.com/discovery/item/685c347e000000001c034efa
 https://www.xiaohongshu.com/discovery/item/686e4fa40000000017034fe4
 https://www.xiaohongshu.com/discovery/item/689ec5c4000000001b01e78a
 https://www.xiaohongshu.com/discovery/item/68cfa20e000000001302b5a6
+https://www.xiaohongshu.com/discovery/item/68cfad7d0000000013006afb
 https://www.xiaohongshu.com/discovery/item/68e608f60000000004016653
 https://www.xiaohongshu.com/discovery/item/68fb23a6000000000503a4fe
 https://www.xiaohongshu.com/discovery/item/69025ab000000000070360db
@@ -34,6 +35,7 @@ https://www.xiaohongshu.com/discovery/item/69a70611000000001d027c9c
 https://www.xiaohongshu.com/discovery/item/69aa56d9000000001b0160d4
 https://www.xiaohongshu.com/discovery/item/69ac5c520000000015022e40
 https://www.xiaohongshu.com/discovery/item/69ba01570000000020039a72
+https://www.xiaohongshu.com/discovery/item/69c09866000000001a021e87
 https://www.xiaohongshu.com/discovery/item/69c0bc20000000001a02abc3
 https://www.xiaohongshu.com/discovery/item/69ce3f49000000002102dcd3
 https://www.xiaohongshu.com/discovery/item/69d12027000000002200114b
@@ -43,6 +45,7 @@ https://www.xiaohongshu.com/discovery/item/69defbaa000000001a0280b4
 https://www.xiaohongshu.com/discovery/item/69e462e500000000220296ad
 https://www.xiaohongshu.com/discovery/item/69e4b1d200000000220246db
 https://www.xiaohongshu.com/discovery/item/69e5b7f5000000001a023680
+https://www.xiaohongshu.com/discovery/item/69e6f288000000001d01f795
 https://www.xiaohongshu.com/discovery/item/69ea443e0000000020013001
 https://www.xiaohongshu.com/discovery/item/69ef63b70000000035020b32
 https://www.xiaohongshu.com/discovery/item/69f5b3ab000000002300603e
@@ -51,5 +54,7 @@ https://www.xiaohongshu.com/discovery/item/6a092fce000000000803e2d9
 https://www.xiaohongshu.com/discovery/item/6a2772180000000021018c4f
 https://www.xiaohongshu.com/discovery/item/6a2a187200000000360008ba
 https://www.xiaohongshu.com/discovery/item/6a30b9b60000000016026a1b
+https://www.xiaohongshu.com/discovery/item/6a54d7780000000007011c02
+https://www.xiaohongshu.com/discovery/item/6a5b5863000000001303ef6d
 https://www.xiaohongshu.com/discovery/item/6a60a2f4000000000402a750
 https://www.xiaohongshu.com/discovery/item/6a61aa74000000000402937f
