@@ -1,7 +1,7 @@
 {
-  "ledger": 459,
+  "ledger": 478,
   "social": 226,
-  "reports": 54,
+  "reports": 55,
   "errors": [],
   "warnings": [
     {
@@ -47,6 +47,26 @@
     {
       "code": "domain",
       "msg": "WH-20261208-001 来源域名不在白名单：www.toutiao.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261209-055 来源域名不在白名单：www.xfb365.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261209-056 来源域名不在白名单：www.xfb365.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261209-057 来源域名不在白名单：www.xfb365.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261209-058 来源域名不在白名单：www.xfb365.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261209-059 来源域名不在白名单：www.xfb365.com"
     },
     {
       "code": "report-template",
