@@ -136,3 +136,22 @@
 {"at":"2026-12-10T04:05:58.601Z","session":"session-890d3b0e-fb47-43dc-9e2e-e84808648be2","start":"2026-12-10T04:01:45.689Z","turns":1,"total":71,"web_search":5,"search_queries":15,"xhs_links":100,"xhs_msg_tokens_in":73953,"xhs_msg_tokens_out":4525,"web_fetch":23,"read":7,"bash":31,"other":5,"search_cost_cny":0.075,"xhs_cost_cny":0.184,"total_cost_cny":0.259}
 {"at": "2026-12-10T10:45:00.000Z", "session": "session-wuhan-20261210-1810", "start": "2026-12-10T10:04:00.000Z", "turns": 1, "total": 56, "web_search": 6, "search_queries": 15, "xhs_links": 20, "xhs_msg_tokens_in": 73953, "xhs_msg_tokens_out": 4525, "web_fetch": 18, "read": 6, "bash": 19, "other": 7, "search_cost_cny": 0.075, "xhs_cost_cny": 0.0, "total_cost_cny": 0.075}
 {"at":"2026-12-10T10:11:34.971Z","session":"session-13d95ac2-ff8e-4f11-9b23-903fd250b6c0","start":"2026-12-10T10:04:43.679Z","turns":1,"total":74,"web_search":6,"search_queries":18,"xhs_links":49,"xhs_msg_tokens_in":130375,"xhs_msg_tokens_out":8897,"web_fetch":17,"read":7,"bash":37,"other":7,"search_cost_cny":0.09,"xhs_cost_cny":0.332,"total_cost_cny":0.422}
+{"at": "2026-12-11T00:05:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "市政府来信公示首页+index_1+index_2+委办局2+详情页8", "quota": false}
+{"at": "2026-12-11T00:05:00+08:00", "channel": "留言板", "tool": "script", "target": "工具/留言板最新.py", "quota": false}
+{"at": "2026-12-11T00:05:00+08:00", "channel": "社媒", "tool": "script", "target": "工具/搜小红书.py", "quota": false}
+{"at": "2026-12-11T00:05:00+08:00", "channel": "涉企", "tool": "web_search", "target": "武汉 企业 货款 拖欠 媒体报道", "quota": true}
+{"at": "2026-12-11T00:05:00+08:00", "channel": "涉企", "tool": "web_search", "target": "武汉 企业 审批 拖延 招商承诺", "quota": true}
+{"at": "2026-12-11T00:05:00+08:00", "channel": "涉企", "tool": "web_search", "target": "site:jxj.wuhan.gov.cn 企业 欠款（兜底）", "quota": true}
+{"at": "2026-12-11T00:05:00+08:00", "channel": "留言板", "tool": "web_search", "target": "site:liuyan.cjn.cn 办理中 未回复", "quota": true}
+{"at": "2026-12-11T00:05:00+08:00", "channel": "黑猫/消保", "tool": "web_search", "target": "site:tousu.sina.com.cn 武汉 投诉 2026年12月", "quota": true}
+{"at": "2026-12-11T00:05:00+08:00", "channel": "媒体监督", "tool": "web_search", "target": "武汉 12345 多次投诉 办结不满意", "quota": true}
+{"at": "2026-12-11T00:05:00+08:00", "channel": "媒体监督", "tool": "web_search", "target": "武汉 极目新闻 接诉即办 欠薪 预付卡", "quota": true}
+{"at": "2026-12-11T00:05:00+08:00", "channel": "社媒", "tool": "web_search", "target": "site:weibo.com 武汉 投诉 物业 爆料", "quota": true}
+{"at": "2026-12-11T00:05:00+08:00", "channel": "社媒", "tool": "web_search", "target": "site:weibo.com 武汉 退费 维权 欠薪", "quota": true}
+{"at": "2026-12-11T00:05:00+08:00", "channel": "社媒", "tool": "web_search", "target": "site:weibo.com 武汉 延期交房 噪音 违建", "quota": true}
+{"at": "2026-12-11T00:05:00+08:00", "channel": "社媒", "tool": "web_search", "target": "site:weibo.com 武汉 商家 不退费", "quota": true}
+{"at": "2026-12-11T00:05:00+08:00", "channel": "社媒", "tool": "web_search", "target": "site:douyin.com 武汉 投诉 维权 退费", "quota": true}
+{"at": "2026-12-11T00:05:00+08:00", "channel": "社媒", "tool": "web_search", "target": "site:douyin.com 武汉 欠薪 延期交房", "quota": true}
+{"at": "2026-12-11T00:05:00+08:00", "channel": "社媒", "tool": "web_search", "target": "site:douyin.com 武汉 租房 押金", "quota": true}
+{"at": "2026-12-11T00:05:00+08:00", "channel": "社媒", "tool": "web_search", "target": "site:douyin.com 武汉 预付卡 闭店", "quota": true}
+{"at":"2026-12-10T16:07:33.115Z","session":"session-0d207a0c-da33-4564-a7d7-02af55cee7b2","start":"2026-12-10T16:00:44.190Z","turns":1,"total":93,"web_search":15,"search_queries":15,"xhs_links":13,"xhs_msg_tokens_in":32240,"xhs_msg_tokens_out":2257,"web_fetch":35,"read":4,"bash":31,"other":8,"search_cost_cny":0.075,"xhs_cost_cny":0.083,"total_cost_cny":0.158}
