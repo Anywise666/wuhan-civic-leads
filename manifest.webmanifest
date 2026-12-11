@@ -1,7 +1,7 @@
 {
-  "name": "武汉诉求线索看板",
-  "short_name": "武汉线索",
-  "description": "武汉民生与涉企诉求线索看板：公开信息、已脱敏、可溯源",
+  "name": "汉心智诉智能研判平台",
+  "short_name": "汉心智诉",
+  "description": "汉心智诉智能研判平台：公开信息、已脱敏、可溯源",
   "lang": "zh-CN",
   "id": "./",
   "prefer_related_applications": false,

@@ -50,7 +50,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="武汉线索">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<title>武汉诉求线索看板</title>
+<title>汉心智诉智能研判平台</title>
 <style>
   :root{
     --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f6f8fb;
@@ -267,8 +267,8 @@ TEMPLATE = r"""<!DOCTYPE html>
 <body>
 <header class="hero">
   <div class="wrap">
-    <div class="kicker">武汉市 · 民生与涉企诉求线索库</div>
-    <h1>武汉诉求线索看板</h1>
+    <div class="kicker">武汉市 · 汉心智诉</div>
+    <h1>汉心智诉智能研判平台</h1>
     <p class="sub">公开线索归集 · 可溯源 · 已脱敏 · 剔除已办结事项</p>
     <div class="stats" id="stats"></div>
     <div class="stats-note">社媒发现为未核验内容，单独统计，不计入正式线索总数</div>
