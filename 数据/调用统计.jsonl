@@ -189,3 +189,37 @@
 {"at":"2026-12-10T22:07:58.386Z","session":"session-2a061a7a-e4f9-4eb6-9945-c230e5dbd6cc","start":"2026-12-10T22:02:55.555Z","turns":1,"total":65,"web_search":5,"search_queries":15,"xhs_links":5,"xhs_msg_tokens_in":32064,"xhs_msg_tokens_out":2259,"web_fetch":14,"read":6,"bash":34,"other":6,"search_cost_cny":0.075,"xhs_cost_cny":0.082,"total_cost_cny":0.157}
 {"at":"2026-12-11T04:10:01.509Z","session":"session-49cf73e7-d0fd-42f1-bbe4-792247a3364d","start":"2026-12-11T04:05:06.457Z","turns":1,"total":71,"web_search":4,"search_queries":10,"xhs_links":67,"xhs_msg_tokens_in":26509,"xhs_msg_tokens_out":2237,"web_fetch":28,"read":6,"bash":30,"other":3,"search_cost_cny":0.05,"xhs_cost_cny":0.071,"total_cost_cny":0.121}
 {"at":"2026-12-11T10:05:37.904Z","session":"session-c2a81852-e280-4fd4-9ef5-e0c995c8a60d","start":"2026-12-11T10:01:43.386Z","turns":1,"total":62,"web_search":5,"search_queries":15,"xhs_links":80,"xhs_msg_tokens_in":38050,"xhs_msg_tokens_out":2257,"web_fetch":24,"read":6,"bash":23,"other":4,"search_cost_cny":0.075,"xhs_cost_cny":0.094,"total_cost_cny":0.169}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "免费脚本", "tool": "python3", "target": "工具/留言板最新.py", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "免费脚本", "tool": "python3", "target": "工具/搜小红书.py", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "https://www.wuhan.gov.cn/hdjl/lxgs/", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "https://www.wuhan.gov.cn/hdjl/lxgs/index_1.shtml", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "https://www.wuhan.gov.cn/hdjl/lxgs/index_2.shtml", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "https://jyj.wuhan.gov.cn/hdjl_7/lxgs/", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "https://zgj.wuhan.gov.cn/hdjl_44/lxgs_/", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "https://jyj.wuhan.gov.cn/hdjl_7/lxgs/202612/t20261211_2893230.shtml", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "https://jyj.wuhan.gov.cn/hdjl_7/lxgs/202612/t20261211_2893232.shtml", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "https://www.wuhan.gov.cn/hdjl/lxgs/202612/t20261201_2887307.shtml", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "待核补录", "tool": "web_fetch", "target": "https://news.qq.com/rain/a/20261126A07R5U00", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "待核补录", "tool": "web_fetch", "target": "https://news.qq.com/rain/a/20261126A07R3V00", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "待核补录", "tool": "web_fetch", "target": "https://liuyan.cjn.cn/fiveblockviewxq?tid=4117685", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "待核补录", "tool": "web_fetch", "target": "http://liuyan.people.com.cn/threads/content/?tid=26682931", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "待核补录", "tool": "web_fetch", "target": "http://liuyan.people.com.cn/threads/content/?tid=26688637", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "留言板", "tool": "web_fetch", "target": "https://liuyan.cjn.cn/threads/content?tid=4128178", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "留言板", "tool": "web_fetch", "target": "https://liuyan.cjn.cn/threads/content?tid=4128571", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "黑猫/消保", "tool": "web_fetch", "target": "https://tousu.sina.com.cn/complaint/view/17403182740", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "媒体监督", "tool": "web_fetch", "target": "https://www.jrjingshan.com/a/zt/ywjs/2026/1117/79158.html", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "涉企", "tool": "web_fetch", "target": "https://caifuhao.eastmoney.com/news/20261207162509968214350", "quota": false}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "涉企", "tool": "web_search", "target": "武汉 企业 货款 拖欠 媒体 报道 2026年12月", "quota": true}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "涉企", "tool": "web_search", "target": "武汉 审批 拖延 招商承诺未落实 欠薪 企业投诉 2026年12月", "quota": true}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "留言板", "tool": "web_search", "target": "site:liuyan.cjn.cn 武汉 投诉 多次 未解决 2026年12月", "quota": true}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "黑猫/消保", "tool": "web_search", "target": "site:tousu.sina.com.cn/complaint/view 武汉 投诉 2026年12月 退款 未处理", "quota": true}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "媒体监督", "tool": "web_search", "target": "武汉 12345 多次投诉 未解决 办结不满意 2026年12月 报道", "quota": true}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "微博", "tool": "web_search", "target": "site:weibo.com 武汉 投诉 维权 欠薪 退费 2026年12月", "quota": true}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "微博", "tool": "web_search", "target": "site:weibo.com 武汉 物业 延期交房 违建 噪音 投诉 爆料 2026", "quota": true}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "微博", "tool": "web_search", "target": "site:weibo.com 武汉 退费 预付卡 门店 关店 失联 2026年12月", "quota": true}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "微博", "tool": "web_search", "target": "site:weibo.com 武汉 欠薪 讨薪 2026年11月 12月 网友", "quota": true}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "抖音", "tool": "web_search", "target": "site:douyin.com 武汉 投诉 维权 退费 2026年12月", "quota": true}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "抖音", "tool": "web_search", "target": "site:douyin.com 武汉 欠薪 延期交房 违建 噪音 爆料 2026", "quota": true}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "抖音", "tool": "web_search", "target": "site:douyin.com 武汉 维权 噪音 违建 物业 投诉 视频 2026年11月", "quota": true}
+{"at": "2026-12-12T00:01:00+08:00", "channel": "抖音", "tool": "web_search", "target": "site:douyin.com 武汉 预付卡 退费 维权 门店 2026年11月 12月 用户", "quota": true}
+{"at":"2026-12-11T16:07:43.591Z","session":"session-9aa4cc0a-58d2-4a5a-973f-8f5f188b08e4","start":"2026-12-11T16:00:43.381Z","turns":1,"total":85,"web_search":13,"search_queries":13,"xhs_links":66,"xhs_msg_tokens_in":28925,"xhs_msg_tokens_out":2294,"web_fetch":25,"read":10,"bash":32,"other":5,"search_cost_cny":0.065,"xhs_cost_cny":0.076,"total_cost_cny":0.141}
