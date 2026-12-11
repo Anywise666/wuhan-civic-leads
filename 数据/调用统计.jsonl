@@ -223,3 +223,37 @@
 {"at": "2026-12-12T00:01:00+08:00", "channel": "抖音", "tool": "web_search", "target": "site:douyin.com 武汉 维权 噪音 违建 物业 投诉 视频 2026年11月", "quota": true}
 {"at": "2026-12-12T00:01:00+08:00", "channel": "抖音", "tool": "web_search", "target": "site:douyin.com 武汉 预付卡 退费 维权 门店 2026年11月 12月 用户", "quota": true}
 {"at":"2026-12-11T16:07:43.591Z","session":"session-9aa4cc0a-58d2-4a5a-973f-8f5f188b08e4","start":"2026-12-11T16:00:43.381Z","turns":1,"total":85,"web_search":13,"search_queries":13,"xhs_links":66,"xhs_msg_tokens_in":28925,"xhs_msg_tokens_out":2294,"web_fetch":25,"read":10,"bash":32,"other":5,"search_cost_cny":0.065,"xhs_cost_cny":0.076,"total_cost_cny":0.141}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "https://www.wuhan.gov.cn/hdjl/lxgs/", "quota": false}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "https://www.wuhan.gov.cn/hdjl/lxgs/index_1.shtml", "quota": false}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "https://www.wuhan.gov.cn/hdjl/lxgs/index_2.shtml", "quota": false}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "https://jyj.wuhan.gov.cn/hdjl_7/lxgs/", "quota": false}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "https://zgj.wuhan.gov.cn/hdjl_44/lxgs_/", "quota": false}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "https://www.wuhan.gov.cn/hdjl/lxgs/202611/t20261126_2885183.shtml", "quota": false}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "https://jyj.wuhan.gov.cn/hdjl_7/lxgs/202612/t20261211_2893230.shtml", "quota": false}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "https://jyj.wuhan.gov.cn/hdjl_7/lxgs/202612/t20261211_2893232.shtml", "quota": false}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "https://zgj.wuhan.gov.cn/hdjl_44/lxgs_/202612/t20261201_2887440.shtml", "quota": false}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "官方渠道", "tool": "web_fetch", "target": "https://zgj.wuhan.gov.cn/hdjl_44/lxgs_/202612/t20261201_2887439.shtml", "quota": false}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "涉企", "tool": "web_search", "target": "武汉 企业 补贴未兑现 货款拖欠 账款 媒体报道 2026年12月", "quota": true}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "涉企", "tool": "web_search", "target": "武汉 审批拖延 招商承诺未落实 企业欠薪 投诉 2026年12月 site:jxj.wuhan.gov.cn 企业 欠款", "quota": true}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "涉企", "tool": "web_fetch", "target": "https://www.12365auto.com/zlts/20261210/1847175.shtml", "quota": false}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "涉企", "tool": "web_fetch", "target": "https://jxj.wuhan.gov.cn/wshd/jzxx/", "quota": false}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "留言板", "tool": "web_search", "target": "site:liuyan.cjn.cn 武汉 投诉 办理中 未解决 2026年12月", "quota": true}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "黑猫/消保", "tool": "web_search", "target": "site:tousu.sina.com.cn/complaint/view 武汉 投诉 退款 未处理 2026年12月", "quota": true}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "媒体监督", "tool": "web_search", "target": "武汉 12345 多次投诉 未解决 办结不满意 2026年12月 报道", "quota": true}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "媒体监督", "tool": "web_search", "target": "武汉 接诉即办 久拖未决 投诉 2026年12月 长江日报 湖北日报 荆楚网", "quota": true}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "微博", "tool": "web_search", "target": "site:weibo.com 武汉 投诉 维权 欠薪 退费 2026年12月", "quota": true}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "微博", "tool": "web_search", "target": "site:weibo.com 武汉 物业 延期交房 违建 噪音 投诉 爆料 2026", "quota": true}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "微博", "tool": "web_search", "target": "site:weibo.com 武汉 退费 预付卡 门店 关店 失联 2026年12月", "quota": true}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "微博", "tool": "web_search", "target": "site:weibo.com 武汉 欠薪 讨薪 2026年11月 12月 网友", "quota": true}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "抖音", "tool": "web_search", "target": "site:douyin.com 武汉 投诉 维权 退费 2026年12月", "quota": true}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "抖音", "tool": "web_search", "target": "site:douyin.com 武汉 欠薪 延期交房 违建 噪音 爆料 2026", "quota": true}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "抖音", "tool": "web_search", "target": "site:douyin.com 武汉 维权 噪音 违建 物业 投诉 视频 2026年11月", "quota": true}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "抖音", "tool": "web_search", "target": "site:douyin.com 武汉 预付卡 退费 维权 门店 2026年11月 12月 用户", "quota": true}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "小红书", "tool": "脚本", "target": "python3 工具/搜小红书.py", "quota": false}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "留言板", "tool": "脚本", "target": "python3 工具/留言板最新.py", "quota": false}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "待核补录", "tool": "web_fetch", "target": "https://news.qq.com/rain/a/20261126A07R5U00", "quota": false}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "待核补录", "tool": "web_fetch", "target": "https://news.qq.com/rain/a/20261126A07R3V00", "quota": false}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "待核补录", "tool": "web_fetch", "target": "https://liuyan.cjn.cn/fiveblockviewxq?tid=4117685", "quota": false}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "待核补录", "tool": "web_fetch", "target": "http://liuyan.people.com.cn/threads/content/?tid=26682931", "quota": false}
+{"at": "2026-12-12T06:06:00+08:00", "channel": "待核补录", "tool": "web_fetch", "target": "http://liuyan.people.com.cn/threads/content/?tid=26688637", "quota": false}
+{"at":"2026-12-11T22:07:25.733Z","session":"session-550715c9-7633-4f97-8fd1-abee2b787af1","start":"2026-12-11T22:01:43.482Z","turns":1,"total":90,"web_search":5,"search_queries":14,"xhs_links":28,"xhs_msg_tokens_in":31265,"xhs_msg_tokens_out":2634,"web_fetch":31,"read":5,"bash":41,"other":8,"search_cost_cny":0.07,"xhs_cost_cny":0.084,"total_cost_cny":0.154}

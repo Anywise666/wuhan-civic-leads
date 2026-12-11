@@ -1,7 +1,7 @@
 {
-  "ledger": 572,
-  "social": 263,
-  "reports": 67,
+  "ledger": 573,
+  "social": 264,
+  "reports": 68,
   "errors": [],
   "warnings": [
     {
@@ -75,6 +75,10 @@
     {
       "code": "domain",
       "msg": "WH-20261209-071 来源域名不在白名单：www.xfb365.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261212-001 来源域名不在白名单：www.12365auto.com"
     },
     {
       "code": "report-template",
