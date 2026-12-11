@@ -1,8 +1,8 @@
-/* 汉心智诉智能研判平台 Service Worker：网络优先、离线回退
+/* 汉+城事诉声智能体 Service Worker：网络优先、离线回退
  * 缓存名带版本号：每次数据/看板结构变化后改 CACHE 版本号，
  * 新 SW 安装时 activate 会自动删除所有旧缓存，用户无需手动清缓存。
  */
-const CACHE = "wuhan-leads-v8";
+const CACHE = "wuhan-leads-v9";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
