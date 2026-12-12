@@ -1,7 +1,7 @@
 {
-  "ledger": 585,
-  "social": 273,
-  "reports": 70,
+  "ledger": 596,
+  "social": 275,
+  "reports": 71,
   "errors": [],
   "warnings": [
     {
@@ -79,6 +79,10 @@
     {
       "code": "domain",
       "msg": "WH-20261212-001 来源域名不在白名单：www.12365auto.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261213-009 来源域名不在白名单：news.qq.com"
     },
     {
       "code": "report-template",
