@@ -278,3 +278,38 @@
 {"at": "2026-12-13T06:07:32+08:00", "channel": "抖音", "tool": "web_search", "target": "site:douyin.com 武汉 欠薪 讨薪 延期交房 业主 2026年12月 视频", "quota": true}
 {"at": "2026-12-13T06:07:32+08:00", "channel": "抖音", "tool": "web_search", "target": "site:douyin.com 武汉 退费 培训 健身 消费者 2026年12月 投诉", "quota": true}
 {"at":"2026-12-12T22:10:02.335Z","session":"session-25f9e7e5-9251-41f5-8e39-7145bca51ea4","start":"2026-12-12T22:03:04.345Z","turns":1,"total":100,"web_search":9,"search_queries":17,"xhs_links":16,"xhs_msg_tokens_in":34883,"xhs_msg_tokens_out":2262,"web_fetch":19,"read":5,"bash":59,"other":8,"search_cost_cny":0.085,"xhs_cost_cny":0.088,"total_cost_cny":0.173}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "市政府来信公示", "tool": "web_fetch", "target": "https://www.wuhan.gov.cn/hdjl/lxgs/", "quota": false}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "市政府来信公示", "tool": "web_fetch", "target": "https://www.wuhan.gov.cn/hdjl/lxgs/index_1.shtml", "quota": false}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "市政府来信公示", "tool": "web_fetch", "target": "https://www.wuhan.gov.cn/hdjl/lxgs/index_2.shtml", "quota": false}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "市教育局", "tool": "web_fetch", "target": "https://jyj.wuhan.gov.cn/hdjl_7/lxgs/", "quota": false}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "市住更局", "tool": "web_fetch", "target": "https://zgj.wuhan.gov.cn/hdjl_44/lxgs_/", "quota": false}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "待核补录", "tool": "web_fetch", "target": "https://news.qq.com/rain/a/20261126A07R5U00", "quota": false}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "待核补录", "tool": "web_fetch", "target": "https://news.qq.com/rain/a/20261126A07R3V00", "quota": false}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "待核补录", "tool": "web_fetch", "target": "https://liuyan.cjn.cn/fiveblockviewxq?tid=4117685", "quota": false}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "待核补录", "tool": "web_fetch", "target": "http://liuyan.people.com.cn/threads/content/?tid=26682931", "quota": false}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "待核补录", "tool": "web_fetch", "target": "http://liuyan.people.com.cn/threads/content/?tid=26688637", "quota": false}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "市政府来信公示", "tool": "web_fetch", "target": "https://www.wuhan.gov.cn/hdjl/lxgs/202612/t20261212_2893303.shtml", "quota": false}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "市住更局", "tool": "web_fetch", "target": "https://zgj.wuhan.gov.cn/hdjl_44/lxgs_/202612/t20261201_2887440.shtml", "quota": false}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "市住更局", "tool": "web_fetch", "target": "https://zgj.wuhan.gov.cn/hdjl_44/lxgs_/202612/t20261201_2887439.shtml", "quota": false}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "涉企", "tool": "web_search", "target": "武汉 企业 补贴未兑现 货款拖欠 账款 媒体报道 2026年12月", "quota": true}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "涉企", "tool": "web_search", "target": "武汉 审批拖延 招商承诺未落实 企业欠款 site:jxj.wuhan.gov.cn", "quota": true}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "留言板", "tool": "web_search", "target": "site:liuyan.cjn.cn/fiveblockviewxq?tid= 武汉 投诉 再次投诉 办理中 2026年12月", "quota": true}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "黑猫/消保", "tool": "web_search", "target": "site:tousu.sina.com.cn/complaint/view 武汉 投诉 退款 未解决 2026年12月", "quota": true}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "黑猫/消保", "tool": "web_search", "target": "site:xfb315.com 武汉 预付卡 退费 投诉 处理中", "quota": true}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "媒体监督", "tool": "web_search", "target": "武汉 12345 多次投诉 久拖未决 办结不满意 2026年12月 长江日报 荆楚网 极目新闻", "quota": true}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "媒体监督", "tool": "web_search", "target": "武汉 接诉即办 投诉 未解决 整改中 2026年12月 武汉广电 湖北日报", "quota": true}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "微博", "tool": "web_search", "target": "site:weibo.com 武汉 投诉 退费 欠薪 维权 2026年12月", "quota": true}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "微博", "tool": "web_search", "target": "site:weibo.com 武汉 物业 延期交房 违建 噪音 爆料 2026年12月", "quota": true}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "微博", "tool": "web_search", "target": "site:weibo.com 武汉 预付卡 退费 门店 关店 失联 2026年12月", "quota": true}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "微博", "tool": "web_search", "target": "site:weibo.com 武汉 欠薪 讨薪 网友 2026年12月", "quota": true}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "抖音", "tool": "web_search", "target": "site:douyin.com 武汉 维权 噪音 违建 物业 投诉 视频 2026年12月", "quota": true}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "抖音", "tool": "web_search", "target": "site:douyin.com 武汉 预付卡 退费 维权 门店 2026年12月 用户", "quota": true}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "抖音", "tool": "web_search", "target": "site:douyin.com 武汉 欠薪 讨薪 延期交房 业主 2026年12月 视频", "quota": true}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "抖音", "tool": "web_search", "target": "site:douyin.com 武汉 退费 培训 健身 消费者 2026年12月 投诉", "quota": true}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "留言板", "tool": "web_fetch", "target": "https://liuyan.cjn.cn/fiveblockviewxq?tid=4131698", "quota": false}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "留言板", "tool": "web_fetch", "target": "https://liuyan.cjn.cn/fiveblockviewxq?tid=4131763", "quota": false}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "黑猫/消保", "tool": "web_fetch", "target": "https://tousu.sina.com.cn/complaint/view/17403024366/", "quota": false}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "黑猫/消保", "tool": "web_fetch", "target": "https://tousu.sina.com.cn/complaint/view/17403173770/", "quota": false}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "黑猫/消保", "tool": "web_fetch", "target": "https://tousu.sina.com.cn/complaint/view/17403021614", "quota": false}
+{"at": "2026-12-13T12:10:00+08:00", "channel": "媒体监督", "tool": "web_fetch", "target": "https://www.xfb365.com/tousu/102718144", "quota": false}
+{"at":"2026-12-13T04:06:22.421Z","session":"session-5a6e41c6-f728-4c00-b48f-fb5cfdd76208","start":"2026-12-13T04:01:04.142Z","turns":1,"total":70,"web_search":7,"search_queries":16,"xhs_links":7,"xhs_msg_tokens_in":30633,"xhs_msg_tokens_out":2258,"web_fetch":18,"read":2,"bash":33,"other":10,"search_cost_cny":0.08,"xhs_cost_cny":0.079,"total_cost_cny":0.159}
