@@ -1,7 +1,7 @@
 {
-  "ledger": 701,
-  "social": 303,
-  "reports": 84,
+  "ledger": 704,
+  "social": 305,
+  "reports": 85,
   "errors": [],
   "warnings": [
     {
@@ -115,6 +115,18 @@
     {
       "code": "domain",
       "msg": "WH-20261215-036 来源域名不在白名单：www.xfb365.com"
+    },
+    {
+      "code": "homepage-url",
+      "msg": "WH-20261216-008 channel_url 是主站首页，无法溯源到本条：https://liuyan.cjn.cn/"
+    },
+    {
+      "code": "homepage-url",
+      "msg": "WH-20261216-009 channel_url 是主站首页，无法溯源到本条：https://liuyan.cjn.cn/"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261216-010 来源域名不在白名单：www.xfb365.com"
     },
     {
       "code": "report-template",
