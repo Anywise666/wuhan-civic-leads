@@ -86,17 +86,18 @@ def save_state(cursor: int, zero: int) -> None:
         print(f"# 状态文件写入失败（不影响本轮）: {str(e)[:60]}", file=sys.stderr)
 
 
-def pick_queries(state: dict) -> tuple:
-    """按 cursor 取 6 组并推进；连续 2 期 0 新增额外跳一批。返回 (本期的查询列表, 新 cursor)。"""
+def pick_queries(state: dict, per_run: int = None) -> tuple:
+    """按 cursor 取 per_run 组并推进；连续 2 期 0 新增额外跳一批。返回 (本期的查询列表, 新 cursor)。"""
     n = len(QUERIES)
+    k = per_run if isinstance(per_run, int) and 1 <= per_run <= n else QUERIES_PER_RUN
     cursor = int(state.get("cursor", 0)) % n
     zero = int(state.get("zero", 0))
-    picked = [QUERIES[(cursor + i) % n] for i in range(QUERIES_PER_RUN)]
-    new_cursor = (cursor + QUERIES_PER_RUN) % n
+    picked = [QUERIES[(cursor + i) % n] for i in range(k)]
+    new_cursor = (cursor + k) % n
     if zero >= 2:
         # 连续 2 期 0 新增：跳过当前这批，换下一批
         print(f"# 连续 {zero} 期 0 新增，轮换到下一批查询词", file=sys.stderr)
-        new_cursor = (new_cursor + QUERIES_PER_RUN) % n
+        new_cursor = (new_cursor + k) % n
     return picked, new_cursor
 
 
@@ -170,7 +171,16 @@ def main() -> int:
     seen = known_urls()
     blacklist = xquality.load_blacklist()
     state = load_state()
-    queries, new_cursor = pick_queries(state)
+    # 实验参数（2026-12-19）：--max-queries N 临时改变组数；--dry-run 不写 state。
+    args = sys.argv[1:]
+    max_q = None
+    if "--max-queries" in args:
+        try:
+            max_q = int(args[args.index("--max-queries") + 1])
+        except (ValueError, IndexError):
+            max_q = None
+    dry_run = "--dry-run" in args
+    queries, new_cursor = pick_queries(state, max_q)
     found, used = [], []
     if key and "--fallback-only" not in sys.argv:
         for q in queries:
@@ -209,7 +219,10 @@ def main() -> int:
         kept.append((url, title or "（无标题）"))
 
     zero = 0 if kept else int(state.get("zero", 0)) + 1
-    save_state(new_cursor, zero)
+    if dry_run:
+        print(f"# [DRY-RUN] 不写轮换状态（cursor 保持 {state.get('cursor', 0)}）", file=sys.stderr)
+    else:
+        save_state(new_cursor, zero)
     print(f"# 调用 {len(used)} 次 Messages 搜索 {json.dumps(used, ensure_ascii=False) if used else ''}")
     print(f"# 小红书链接 {len(kept)} 条（已去重、排除已有、源头过滤非线索标题/黑名单重现 {skipped_title} 条）")
     print(f"# 查询轮换状态 cursor={new_cursor} consecutive_zero={zero}")
