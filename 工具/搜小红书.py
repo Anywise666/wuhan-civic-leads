@@ -13,9 +13,14 @@
 不走 Search API 按次计费；360 兜底免费。
 
 用法：
-    python3 工具/搜小红书.py           # 从 20 组词池轮换取 6 组 Messages 搜索
+    python3 工具/搜小红书.py           # 从 20 组词池轮换取 4 组 Messages 搜索
+    python3 工具/搜小红书.py --max-queries N --dry-run  # 实验：临时组数、不写轮换状态
     python3 工具/搜小红书.py --fallback-only   # 只跑 360
 轮换状态存 数据/.xhs_query_state.json（不入 git）；连续 2 期 0 新增自动跳批。
+
+成本调优（2026-12-19 实测，cursor=8 同一批词对比）：
+    2 组 ≈¥0.013/期 得 4 链接；4 组 ≈¥0.055/期 得 11 链接；6 组 ≈¥0.086/期 得 16 链接。
+    6→4 组省 36% 成本、链接降 31%，后段词（交通/物业）重复多、过滤率高，故默认降为 4。
 源头质量：脚本按标题先滤非线索（工具/线索质量.py 的 title_skipped），归集 agent 按
 规则/采集规则.md 四之二 再判定摘要是否合格（无具体对象+损害+事实就不写入 jsonl），
 看板端同源模块 线索质量.is_bad 兜底；三处规则同一来源。
@@ -46,6 +51,7 @@ def title_ok(title: str) -> bool:
     return not xquality.title_skipped(title)
 # 大词池轮换（2026-12-03）：旧版固定 2 组词衰减到 0 新增；实测多维主题词每组能拿 7-10 条新链接。
 # 每期从词池按顺序取 QUERIES_PER_RUN 组，cursor 记录位置；连续 2 期 0 新增则强制跳一批（A+C 策略）。
+# 2026-12-19：6→4 组（实测降本 36%，详见文件头成本调优）。
 QUERIES = [
     "site:xiaohongshu.com 武汉 物业 投诉 维权 退费",
     "site:xiaohongshu.com 武汉 欠薪 噪音 延期交房 违建",
@@ -68,7 +74,7 @@ QUERIES = [
     "site:xiaohongshu.com 武汉 停车 收费 投诉",
     "site:xiaohongshu.com 武汉 装修 押金 不退 投诉",
 ]
-QUERIES_PER_RUN = 6
+QUERIES_PER_RUN = 4  # 2026-12-19 实测优化：6→4，省约36%成本、链接降约31%
 STATE = BASE / "数据" / ".xhs_query_state.json"
 
 
