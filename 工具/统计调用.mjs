@@ -154,6 +154,20 @@ try {
   }
 } catch { /* 统计失败不影响归集 */ }
 
+// 写入前自检：汇总行关键字段必须是有限数字，任何一项跑偏都不写，
+// 避免畸形统计行污染 jsonl（历史出现过 search_queries 被写成数组的情形）。
+const NUM_FIELDS = ['total', 'web_search', 'search_queries', 'xhs_links',
+  'search_cost_cny', 'xhs_cost_cny', 'total_cost_cny'];
+const badField = NUM_FIELDS.find((k) => typeof row[k] !== 'number' || !Number.isFinite(row[k]));
+if (badField) {
+  console.error(`统计格式校验失败：${badField} 不是有效数字，跳过写入`);
+  try {
+    fs.appendFileSync(path.join(BASE, 'logs', 'error.log'),
+      `${new Date().toISOString()} 统计格式校验失败：${badField}=${JSON.stringify(row[badField])}，跳过本行\n`, 'utf8');
+  } catch { /* 告警失败不影响主流程 */ }
+  process.exit(0);
+}
+
 if (!DRY) {
   lines.push(JSON.stringify(row));
   const tmp = OUT + '.tmp';
