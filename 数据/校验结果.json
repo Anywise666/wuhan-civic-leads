@@ -1,7 +1,7 @@
 {
-  "ledger": 846,
+  "ledger": 848,
   "social": 324,
-  "reports": 99,
+  "reports": 100,
   "errors": [],
   "warnings": [
     {
@@ -147,6 +147,14 @@
     {
       "code": "domain",
       "msg": "WH-20261219-022 来源域名不在白名单：www.xfb365.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261220-008 来源域名不在白名单：news.qq.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261220-009 来源域名不在白名单：www.xfb365.com"
     },
     {
       "code": "report-template",
