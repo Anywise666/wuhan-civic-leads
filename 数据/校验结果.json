@@ -1,5 +1,5 @@
 {
-  "ledger": 872,
+  "ledger": 875,
   "social": 327,
   "reports": 100,
   "errors": [],
@@ -169,8 +169,12 @@
       "msg": "WH-20261220-017 来源域名不在白名单：news.qq.com"
     },
     {
-      "code": "report-template",
-      "msg": "2026-11-25_1600.md 缺少合规声明章节"
+      "code": "domain",
+      "msg": "WH-20261221-018 来源域名不在白名单：www.xfb365.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261221-019 来源域名不在白名单：www.app.dawuhanapp.com"
     },
     {
       "code": "report-template",
