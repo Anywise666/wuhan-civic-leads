@@ -1,5 +1,5 @@
 {
-  "ledger": 856,
+  "ledger": 872,
   "social": 327,
   "reports": 100,
   "errors": [],
@@ -167,10 +167,6 @@
     {
       "code": "domain",
       "msg": "WH-20261220-017 来源域名不在白名单：news.qq.com"
-    },
-    {
-      "code": "report-template",
-      "msg": "2026-11-25_1545.md 缺少合规声明章节"
     },
     {
       "code": "report-template",
