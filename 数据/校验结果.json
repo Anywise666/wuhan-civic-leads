@@ -1,5 +1,5 @@
 {
-  "ledger": 923,
+  "ledger": 924,
   "social": 336,
   "reports": 100,
   "errors": [],
@@ -183,10 +183,6 @@
     {
       "code": "domain",
       "msg": "WH-20261221-039 来源域名不在白名单：www.ahradio.com.cn"
-    },
-    {
-      "code": "report-template",
-      "msg": "2026-11-25_2059.md 缺少合规声明章节"
     },
     {
       "code": "report-template",
