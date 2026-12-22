@@ -1,6 +1,6 @@
 {
-  "ledger": 933,
-  "social": 340,
+  "ledger": 946,
+  "social": 343,
   "reports": 100,
   "errors": [],
   "warnings": [
@@ -187,6 +187,10 @@
     {
       "code": "domain",
       "msg": "WH-20261222-029 来源域名不在白名单：www.xfb315.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261223-013 来源域名不在白名单：finance.sina.com.cn"
     },
     {
       "code": "report-template",
