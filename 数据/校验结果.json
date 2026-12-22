@@ -1,6 +1,6 @@
 {
-  "ledger": 946,
-  "social": 343,
+  "ledger": 960,
+  "social": 346,
   "reports": 100,
   "errors": [],
   "warnings": [
@@ -191,6 +191,26 @@
     {
       "code": "domain",
       "msg": "WH-20261223-013 来源域名不在白名单：finance.sina.com.cn"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261223-021 来源域名不在白名单：www.ahradio.com.cn"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261223-022 来源域名不在白名单：finance.sina.com.cn"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261223-023 来源域名不在白名单：www.163.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261223-024 来源域名不在白名单：www.ctdsb.net"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261223-027 来源域名不在白名单：news.qq.com"
     },
     {
       "code": "report-template",
