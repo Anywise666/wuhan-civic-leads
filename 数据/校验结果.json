@@ -1,5 +1,5 @@
 {
-  "ledger": 1000,
+  "ledger": 1008,
   "social": 350,
   "reports": 100,
   "errors": [],
@@ -223,6 +223,22 @@
     {
       "code": "domain",
       "msg": "WH-20261224-015 来源域名不在白名单：www.xfb365.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261224-020 来源域名不在白名单：www.xfb365.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261224-021 来源域名不在白名单：www.xfb365.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261224-022 来源域名不在白名单：www.xfb365.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261224-023 来源域名不在白名单：www.xfb365.com"
     }
   ]
 }
