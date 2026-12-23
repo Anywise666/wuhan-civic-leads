@@ -1,5 +1,5 @@
 {
-  "ledger": 985,
+  "ledger": 1000,
   "social": 350,
   "reports": 100,
   "errors": [],
@@ -217,8 +217,12 @@
       "msg": "WH-20261223-040 来源域名不在白名单：xfb315.com"
     },
     {
-      "code": "report-template",
-      "msg": "2026-11-28_1630.md 缺少合规声明章节"
+      "code": "domain",
+      "msg": "WH-20261224-014 来源域名不在白名单：www.xfb365.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261224-015 来源域名不在白名单：www.xfb365.com"
     }
   ]
 }
