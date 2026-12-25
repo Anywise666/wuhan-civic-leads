@@ -1,6 +1,6 @@
 {
-  "ledger": 1071,
-  "social": 361,
+  "ledger": 1083,
+  "social": 363,
   "reports": 100,
   "errors": [],
   "warnings": [
@@ -239,6 +239,10 @@
     {
       "code": "domain",
       "msg": "WH-20261224-023 来源域名不在白名单：www.xfb365.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261225-055 来源域名不在白名单：www.xfb365.com"
     }
   ]
 }
