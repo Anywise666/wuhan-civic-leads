@@ -1,6 +1,6 @@
 {
-  "ledger": 1137,
-  "social": 382,
+  "ledger": 1146,
+  "social": 386,
   "reports": 100,
   "errors": [],
   "warnings": [
@@ -291,6 +291,38 @@
     {
       "code": "domain",
       "msg": "WH-20261228-002 来源域名不在白名单：www.xfb365.com"
+    },
+    {
+      "code": "published",
+      "msg": "WH-20261228-004 缺少 published_at"
+    },
+    {
+      "code": "published",
+      "msg": "WH-20261228-005 缺少 published_at"
+    },
+    {
+      "code": "published",
+      "msg": "WH-20261228-006 缺少 published_at"
+    },
+    {
+      "code": "published",
+      "msg": "WH-20261228-007 缺少 published_at"
+    },
+    {
+      "code": "published",
+      "msg": "WH-20261228-008 缺少 published_at"
+    },
+    {
+      "code": "published",
+      "msg": "WH-20261228-009 缺少 published_at"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261228-011 来源域名不在白名单：www.xfb365.com"
+    },
+    {
+      "code": "domain",
+      "msg": "WH-20261228-012 来源域名不在白名单：www.163.com"
     }
   ]
 }
